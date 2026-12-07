@@ -71,22 +71,25 @@ recipe, arm A under `--dr full` and arm B under `--dr centred` (`DRConfig.real_c
 kp 0.65–0.77×, frictionloss 2.2–2.8×, the p10–p90 band of the per-episode real fits on one
 pick-place dataset, which a second SO-100 dataset's fitted kp falls outside, see so-arm100-sim; all other
 ranges, latency included, as in `--dr full`; so-arm100-sim 552e603 or later), 3 M steps, seeds
-0–3, then evaluates both on `nominal`, `real_fit` and `laggy` (100 × 5). `dr_ab.py` pairs the
-arms by training seed (`runs/gap_ab_*.json` → `runs/dr_ab.json`), mean ± sd over the 4 training seeds:
+0–4, then evaluates both on `nominal`, `real_fit` and `laggy` (100 × 5). `dr_ab.py` pairs the
+arms by training seed (`runs/gap_ab_*.json` → `runs/dr_ab.json`), mean ± sd over the 5 training seeds:
 
 | physics | A: --dr full | B: --dr centred | B - A (paired) |
 |---|---|---|---|
-| nominal | 0.949 +- 0.047 | 0.965 +- 0.045 | +0.017 +- 0.082 |
-| real_fit | 0.949 +- 0.039 | 0.987 +- 0.019 | +0.039 +- 0.058 |
-| laggy | 0.521 +- 0.120 | 0.748 +- 0.058 | +0.227 +- 0.122 |
-| **gap: nominal - real_fit** | 0.000 +- 0.022 | -0.022 +- 0.026 | |
+| nominal | 0.956 +- 0.044 | 0.953 +- 0.047 | -0.003 +- 0.084 |
+| real_fit | 0.958 +- 0.040 | 0.971 +- 0.040 | +0.013 +- 0.076 |
+| laggy | 0.528 +- 0.105 | 0.696 +- 0.126 | +0.169 +- 0.167 |
+| **gap: nominal - real_fit** | -0.002 +- 0.019 | -0.018 +- 0.024 | |
 
 Centring the DR on the real fit does not measurably change success on `nominal` or `real_fit`:
 both paired differences are smaller than their spread, and neither arm has a nominal − `real_fit`
 gap larger than its spread. Arm B, which never sees nominal servo physics, does not lose on it.
-The one consistent effect is on `laggy` (3-step latency, outside both arms' DR): B is ahead in all
-four seeds (+0.056, +0.224, +0.310, +0.318) and half as seed-dependent (sd 0.058 vs 0.120). The
-analyses below cover the same four seeds. It is
+The largest effect is on `laggy` (3-step latency, outside both arms' DR): B is ahead in 4 of 5
+seeds (+0.056, +0.224, +0.310, +0.318, -0.064) and no less seed-dependent (sd 0.126 vs 0.105).
+Seeds 0–3 alone gave +0.227 ± 0.122 with B ahead in every seed; seed 4 reversed it. At 5 seeds
+the mean lead equals its spread (paired t = 2.25, under the 2.78 needed for p < 0.05 at 4 df), so
+it is a lead, not a shown effect. The analyses below cover seeds 0–3 only (seed 4 not yet run
+through them). On those seeds it is
 not the slower servo at evaluation time: with the same 3-step lag on B's centre servo (kp 0.71×,
 frictionloss 2.5×; `tools/lag_servo.py` → `runs/gap_lagsoft_*.json`) arm A does not recover
 (0.451 ± 0.070) and B stays ahead in every seed (+0.225 ± 0.110). The lag tolerance is in how

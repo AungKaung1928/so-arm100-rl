@@ -7,11 +7,11 @@ import dr_ab
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = open(os.path.join(ROOT, "docs", "DETAILS.md")).read()
 
-SEEDS = (0, 1, 2, 3)   # every A/B analysis covers the same training seeds
+SEEDS = (0, 1, 2, 3)   # the follow-up analyses (other cells, lag servo, actions, failure modes)
 
 def test_dr_ab_table_matches_runs():
     s = dr_ab.summarise(dr_ab.load(os.path.join(ROOT, "runs")))
-    assert s["train_seeds"] == [0, 1, 2, 3]
+    assert s["train_seeds"] == [0, 1, 2, 3, 4]
     for line in dr_ab.table(s).splitlines():
         assert line in README, line
 
@@ -19,9 +19,14 @@ def test_dr_ab_table_matches_runs():
 def test_laggy_claim_matches_runs():
     s = dr_ab.summarise(dr_ab.load(os.path.join(ROOT, "runs")))
     lag = s["cells"]["laggy"]
-    assert all(d > 0 for d in lag["diff"])
+    text = " ".join(README.split())
+    n, k = len(lag["diff"]), sum(d > 0 for d in lag["diff"])
+    assert f"B is ahead in {k} of {n} seeds (" + ", ".join(f"{d:+.3f}" for d in lag["diff"]) + ")" in text
     assert "(" + ", ".join(f"{d:+.3f}" for d in lag["diff"]) + ")" in README
-    assert f"(sd {lag['centred_mean_sd'][1]:.3f} vs {lag['full_mean_sd'][1]:.3f})" in README
+    assert f"(sd {lag['centred_mean_sd'][1]:.3f} vs {lag['full_mean_sd'][1]:.3f})" in text
+    m, sd = lag["diff_mean_sd"]                                   # "paired t = 2.25, under the 2.78"
+    t = m / (sd / n ** 0.5)
+    assert f"paired t = {t:.2f}, under the 2.78" in text and t < 2.776
     for c in ("nominal", "real_fit"):        # "smaller than their spread"
         m, sd = s["cells"][c]["diff_mean_sd"]
         assert abs(m) < sd, c
@@ -36,7 +41,7 @@ def test_other_cells_sentence_matches_runs():
         assert f"{c} {m:+.3f} ± {sd:.3f}" in text, c
         assert abs(m) < sd and not all(d > 0 for d in s["cells"][c]["diff"]), c
     # slippery is inert: identical to nominal for every policy
-    assert s["cells"]["slippery"]["diff"] == dr_ab.summarise(dr_ab.load(os.path.join(ROOT, "runs")))["cells"]["nominal"]["diff"]
+    assert s["cells"]["slippery"]["diff"] == dr_ab.summarise(dr_ab.load(os.path.join(ROOT, "runs")))["cells"]["nominal"]["diff"][:len(SEEDS)]
 
 
 def test_lag_servo_sentence_matches_runs():
