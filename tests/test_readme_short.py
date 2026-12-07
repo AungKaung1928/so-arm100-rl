@@ -25,7 +25,7 @@ def test_short_numbers_in_details():
     n, k = len(lag["diff"]), sum(d > 0 for d in lag["diff"])
     assert len(head) == 1 and f"in {k} of {n} seeds, {lead}" in head[0]
     assert len(alt) == 1 and f"{n} training seeds" in alt[0] and f"ahead in {k} of {n} seeds, {lead}." in alt[0]
-    assert "| laggy | 0.528 +- 0.105 | 0.696 +- 0.126 | +0.169 +- 0.167 |" in DETAILS
+    assert "| laggy | 0.559 +- 0.121 | 0.681 +- 0.119 | +0.122 +- 0.188 |" in DETAILS
     assert "0.120 → 0.056" in flat and f"B is ahead in {k} of {n} seeds" in flat
 
 

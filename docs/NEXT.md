@@ -1,7 +1,7 @@
 # Next experiment: randomise action delay
 
 ## Why this one
-At seeds 0-4 (`runs/dr_ab.json`) the only cell where DR centred on the real fit (arm B) leads default DR (arm A) is `laggy`, 3 control steps of delay, one step beyond the training DR (`latency=(0, 2)`, so-arm100-sim `dr.py`): +0.169 ± 0.167, B ahead in 4 of 5 seeds, paired t 2.25 < 2.78. On `nominal` and `real_fit` the arms tie.
+At seeds 0-5 (`runs/dr_ab.json`) the only cell where DR centred on the real fit (arm B) leads default DR (arm A) is `laggy`, 3 control steps of delay, one step beyond the training DR (`latency=(0, 2)`, so-arm100-sim `dr.py`): +0.122 ± 0.188, B ahead in 4 of 6 seeds, paired t 1.59 < 2.57: a lead inside the spread. On `nominal` and `real_fit` the arms tie.
 Widening kp/friction further is not the next step: arm C (`--dr both`, 3 seeds, `runs/dr_ab_both.json`) is worse than A on `nominal` by 0.094 ± 0.050.
 
 So the open question is delay, not servo gains. Test it directly: arm D = centred ranges + `latency=(0, 4)`, which covers the `laggy` cell. If D closes the `laggy` gap for both arms' baselines, delay coverage is the lever and centring is secondary.
@@ -11,7 +11,7 @@ Limit: the 3-step value is a held-out eval cell (`EVAL_PHYSICS["laggy"]`), not a
 ## What changes
 1. so-arm100-sim: `DRConfig.real_centred_lag()` = `real_centred()` with `latency=(0, 4)`. Test: sampled latencies cover 0-4.
 2. train.py: `--dr centred_lag`; pin the sim commit in requirements.txt.
-3. Same recipe as the A/B: 3 M env steps, init from `runs/lift_scr_nominal/policy.pt`, same seeds 0-4, cells `nominal real_fit laggy weak`, `dr_ab.py --b centred_lag`.
+3. Same recipe as the A/B: 3 M env steps, init from `runs/lift_scr_nominal/policy.pt`, same seeds 0-5, cells `nominal real_fit laggy weak`, `dr_ab.py --b centred_lag`.
 
 ## Command
 ```
@@ -22,5 +22,5 @@ python dr_ab.py --b centred_lag
 
 ## Cost (measured 2026-12-07 on this laptop, 8 envs, 1 thread each, under the 30 min on / 10 min off duty cycle)
 - Training: 1,577-1,630 env steps/s (`runs/ab_full_s5`, `runs/ab_centred_s4` log.jsonl means) → 3 M steps ≈ 31-32 min compute, ≈ 42 min wall per arm-seed.
-- 3-hour heavy cap per night → 3 seeds of arm D in one night, 5 seeds in two.
-- Decision rule fixed before running: D helps on `laggy` only if the paired D − A difference has t above 2.78 (4 df, p 0.05, 5 seeds) and exceeds B − A. Inside the spread = no claim.
+- 3-hour heavy cap per night → 3 seeds of arm D in one night, 6 seeds in two.
+- Decision rule fixed before running: D helps on `laggy` only if the paired D − A difference has t above 2.57 (5 df, p 0.05, 6 seeds) and exceeds B − A. Inside the spread = no claim.

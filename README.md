@@ -1,8 +1,8 @@
 # so-arm100-rl
 
-PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on: a domain-randomised fine-tune halves the mean held-out drop (0.120 → 0.056), and DR centred on real-arm fits leads under 3-step lag in 4 of 5 seeds, +0.169 ± 0.167: a lead as large as its spread, not beyond it.
+PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on: a domain-randomised fine-tune halves the mean held-out drop (0.120 → 0.056), and DR centred on real-arm fits leads under 3-step lag in 4 of 6 seeds, +0.122 ± 0.188: a lead smaller than its spread, not a shown effect.
 
-<img src="docs/media/dr_ab.png" width="720" alt="DR A/B over 5 training seeds: lift success per seed for --dr full and --dr centred on nominal, real_fit and laggy physics. The arms tie on nominal and real_fit; on laggy centred is ahead in 4 of 5 seeds, +0.169 ± 0.167.">
+<img src="docs/media/dr_ab.png" width="720" alt="DR A/B over 6 training seeds: lift success per seed for --dr full and --dr centred on nominal, real_fit and laggy physics. The arms tie on nominal and real_fit; on laggy centred is ahead in 4 of 6 seeds, +0.122 ± 0.188.">
 
 | method | metric | value | condition |
 |---|---|---|---|
