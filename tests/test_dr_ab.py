@@ -60,3 +60,13 @@ def test_prefixes_refuse_different_checkpoints(tmp_path):
         (tmp_path / f"{prefix}_full_s0.json").write_text(json.dumps({"ckpt": ckpt, "cells": {}}))
     with pytest.raises(ValueError):
         dr_ab.load(str(tmp_path), prefixes=("gap_ab", "gap_abx"))
+
+
+def test_a_option_pairs_b_with_another_arm(tmp_path):
+    _write(tmp_path, "full", 0, nominal=0.10, real_fit=0.10)        # ignored when a="centred"
+    _write(tmp_path, "centred", 0, nominal=0.90, real_fit=0.80)
+    _write(tmp_path, "centred_lag", 0, nominal=0.85, real_fit=0.84)
+    s = dr_ab.summarise(dr_ab.load(str(tmp_path), "centred_lag", a="centred"), "centred_lag", a="centred")
+    assert s["cells"]["real_fit"]["diff"] == pytest.approx([0.04])
+    assert s["gap_nominal_minus_real_fit"]["centred"]["per_seed"] == pytest.approx([0.10])
+    assert "| physics | A: --dr centred | B: --dr centred_lag |" in dr_ab.table(s)
