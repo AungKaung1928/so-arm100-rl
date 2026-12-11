@@ -16,3 +16,8 @@ def test_push_gate_sentence_matches_json():
     # the bound itself: every gate above 0.1 first reached after from-scratch finished, or never
     assert all(s is None or s > B["from_scratch_steps_to_lift"] for g, s in f.items() if float(g) > 0.1)
     assert B["push_peak"] < 0.8      # the default gate was never reached
+
+
+def test_at_a_glance_diagram_matches_json():
+    assert f"rolling success peaked {B['push_peak']:.2f} at" in README                   # curriculum push node
+    assert f"lift ≥ 0.6 at {B['from_scratch_steps_to_lift'] / 1e6:.3f} M steps" in README  # nominal node
