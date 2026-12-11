@@ -9,4 +9,4 @@ onnxruntime==1.30.0
 pytest
 
 # The bench, pinned to a tag. Update the tag deliberately, never to "main".
-so-arm100-sim @ git+https://github.com/AungKaung1928/so-arm100-sim.git@aa9dcc60e04b22b66003c634cbbfa3b49ec78b13
+so-arm100-sim @ git+https://github.com/AungKaung1928/so-arm100-sim.git@87d64136002fc0cc55f9e589baa802308313f049

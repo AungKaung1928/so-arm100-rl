@@ -8,7 +8,8 @@ def test_make_vec_maps_each_dr_flag(monkeypatch):
     seen = {}
     monkeypatch.setattr(train, "VecEnv", lambda **kw: seen.update(dr=kw["dr"]))
     want = {"none": None, "full": DRConfig(), "real": DRConfig.real_informed(),
-            "centred": DRConfig.real_centred(), "both": DRConfig.real_both()}
+            "centred": DRConfig.real_centred(), "both": DRConfig.real_both(),
+            "centred_lag": DRConfig.real_centred_lag()}
     for flag, cfg in want.items():
         train.make_vec(Config(dr=flag), "lift")
         assert seen["dr"] == cfg, flag
