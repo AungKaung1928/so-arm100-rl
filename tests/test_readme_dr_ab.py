@@ -121,3 +121,18 @@ def test_arm_c_table_matches_runs():
     assert f"(seed {lag['diff'].index(min(lag['diff']))}: {min(lag['diff']):+.3f})" in README
     m, sd = s["cells"]["weak"]["diff_mean_sd"]
     assert abs(m) < sd
+
+
+def test_arm_d_tables_and_t_match_runs():
+    """Arm D (--dr centred_lag): both DETAILS tables, the paired t values and the per-seed D - B range."""
+    text = " ".join(README.split())
+    for a in ("full", "centred"):
+        s = dr_ab.summarise(dr_ab.load(os.path.join(ROOT, "runs"), "centred_lag", a=a), "centred_lag", a=a)
+        assert s["train_seeds"] == [0, 1, 2]
+        for line in dr_ab.table(s).splitlines():
+            assert line in README, line
+        m, sd = s["cells"]["laggy"]["diff_mean_sd"]
+        assert f"paired t = {m / (sd / 3 ** 0.5):.2f}" in text
+    lag = s["cells"]["laggy"]["diff"]                              # s = D vs B
+    assert all(d < 0 for c in s["cells"].values() for d in c["diff"])   # "behind B on every cell in every seed"
+    assert f"below B on `laggy` by {-max(lag):.3f}–{-min(lag):.3f} per seed" in text

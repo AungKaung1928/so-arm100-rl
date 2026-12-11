@@ -4,6 +4,8 @@
 At seeds 0-5 (`runs/dr_ab.json`) the only cell where DR centred on the real fit (arm B) leads default DR (arm A) is `laggy`, 3 control steps of delay, one step beyond the training DR (`latency=(0, 2)`, so-arm100-sim `dr.py`): +0.122 ± 0.188, B ahead in 4 of 6 seeds, paired t 1.59 < 2.57: a lead inside the spread. On `nominal` and `real_fit` the arms tie.
 Widening kp/friction further is not the next step: arm C (`--dr both`, 3 seeds, `runs/dr_ab_both.json`) is worse than A on `nominal` by 0.094 ± 0.050.
 
+**Result (2026-12-11, seeds 0–2, `docs/DETAILS.md` arm D):** D is behind B on every cell in every seed; training on 0–4 step delay did not raise `laggy` success. Seeds 3–5 not trained (rule below cannot be met).
+
 So the open question is delay, not servo gains. Test it directly: arm D = centred ranges + `latency=(0, 4)`, which covers the `laggy` cell. If D closes the `laggy` gap for both arms' baselines, delay coverage is the lever and centring is secondary.
 
 Limit: the 3-step value is a held-out eval cell (`EVAL_PHYSICS["laggy"]`), not a delay measured on the real SO-100. The public teleop data has no command-to-motion timestamps fine enough to fit one (see so-arm100-sim `runs/real2sim_identifiability.json` for what it does identify).

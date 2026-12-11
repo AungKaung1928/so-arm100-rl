@@ -128,6 +128,34 @@ Widening the servo range to cover both datasets costs success on `nominal` and `
 behind A in every one of the 3 seeds on both cells, by more than the spread. C leads on `laggy`
 in two seeds of three (seed 0: -0.002), and `weak` is a tie despite being in C's training range. Three seeds; the arm B result above does not carry over to the wider range.
 
+Arm D, `--dr centred_lag` (`DRConfig.real_centred_lag()`: arm B's centred servo ranges plus
+`latency=(0, 4)`, which covers the 3-step `laggy` cell; so-arm100-sim 87d6413 or later), same
+recipe, training seeds 0–2 (`python dr_ab.py --b centred_lag` → `runs/dr_ab_centred_lag.json`;
+`weak` is not in every run and is left out). Against arm A:
+
+| physics | A: --dr full | B: --dr centred_lag | B - A (paired) |
+|---|---|---|---|
+| nominal | 0.956 +- 0.054 | 0.866 +- 0.042 | -0.090 +- 0.062 |
+| real_fit | 0.951 +- 0.047 | 0.926 +- 0.018 | -0.025 +- 0.061 |
+| laggy | 0.523 +- 0.147 | 0.653 +- 0.015 | +0.129 +- 0.139 |
+| **gap: nominal - real_fit** | 0.005 +- 0.024 | -0.060 +- 0.028 | |
+
+Against arm B on the same seeds (`python dr_ab.py --a centred --b centred_lag` →
+`runs/dr_ab_centred_lag_vs_centred.json`):
+
+| physics | A: --dr centred | B: --dr centred_lag | B - A (paired) |
+|---|---|---|---|
+| nominal | 0.959 +- 0.053 | 0.866 +- 0.042 | -0.093 +- 0.039 |
+| real_fit | 0.984 +- 0.023 | 0.926 +- 0.018 | -0.058 +- 0.010 |
+| laggy | 0.720 +- 0.020 | 0.653 +- 0.015 | -0.067 +- 0.011 |
+| **gap: nominal - real_fit** | -0.025 +- 0.031 | -0.060 +- 0.028 | |
+
+Training on the lag does not buy lag tolerance. D is behind B on every cell in every one of the 3
+seeds, `laggy` included (paired t = -10.59, past the 4.30 critical value for 2 df). Against A, D's
+`laggy` lead (paired t = 1.61) is inside the spread. The rule fixed in `docs/NEXT.md` (D − A above
+2.57 at 6 seeds and above B − A) cannot be met: D is below B on `laggy` by 0.060–0.080 per seed, so
+seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other than delay coverage.
+
 ### Results
 
 | method | metric | value | condition |
