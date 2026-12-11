@@ -72,3 +72,18 @@ def test_mean_drop_rows_and_diagram_match_runs():
     assert README.count(row) == 2, row
     lag = lambda r: f"{r['cells']['laggy']['success_rate']:.3f}"
     assert f"mean held-out drop {drop_a} → {drop_b}<br/>laggy cell {lag(a)} → {lag(b)}" in README
+
+
+def test_key_points_match_runs():
+    """Key points bullets: mean drop and the laggy cell of both policies, from the same runs."""
+    from compare_gap import table
+    a, b = (json.load(open(os.path.join(ROOT, "runs", f))) for f in ("gap_nominal.json", "gap_dr.json"))
+    last = [x.strip().replace("**", "") for x in table(a, b).splitlines()[-1].strip("|").split("|")]
+    text = " ".join(README.split())
+    assert f"halves the mean held-out drop.** {last[1]} → {last[2]} over six held-out" in text
+    r = lambda p, c: f"{p['cells'][c]['success_rate']:.3f}"
+    assert (f"cost the nominal policy {r(a, 'nominal')} → {r(a, 'laggy')} and the DR policy "
+            f"{r(b, 'nominal')} → {r(b, 'laggy')}") in text
+    pg = json.load(open(os.path.join(ROOT, "runs", "push_gate_bound.json")))
+    assert f"push plateaued at rolling {pg['push_peak']:.2f} against" in text
+    assert f"crossed 0.6 at {pg['from_scratch_steps_to_lift'] / 1e6:.3f} M steps" in text
