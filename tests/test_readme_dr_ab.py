@@ -3,6 +3,9 @@ import json
 import os
 
 import dr_ab
+from so_arm100_sim.dr import DRConfig
+
+T95_TWO_SIDED = {2: 4.303, 5: 2.571}   # Student t, p 0.05 two-sided, by df
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = open(os.path.join(ROOT, "docs", "DETAILS.md")).read()
@@ -133,6 +136,13 @@ def test_arm_d_tables_and_t_match_runs():
             assert line in README, line
         m, sd = s["cells"]["laggy"]["diff_mean_sd"]
         assert f"paired t = {m / (sd / 3 ** 0.5):.2f}" in text
+    seeds = s["train_seeds"]
+    assert f"training seeds {seeds[0]}–{seeds[-1]}" in text
+    assert f"past the {T95_TWO_SIDED[len(seeds) - 1]:.2f} critical value for {len(seeds) - 1} df" in text
+    lo, hi = DRConfig.real_centred_lag().latency
+    assert f"`latency=({lo}, {hi})`" in text
+    pin = open(os.path.join(ROOT, "requirements.txt")).read().split("so-arm100-sim.git@")[1][:7]
+    assert f"so-arm100-sim {pin} or later" in text                 # arm D needs the pinned bench
     lag = s["cells"]["laggy"]["diff"]                              # s = D vs B
     assert all(d < 0 for c in s["cells"].values() for d in c["diff"])   # "behind B on every cell in every seed"
     assert f"below B on `laggy` by {-max(lag):.3f}–{-min(lag):.3f} per seed" in text
