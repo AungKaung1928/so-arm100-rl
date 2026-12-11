@@ -27,3 +27,19 @@ def test_curriculum_never_reached_lift():
     n = f"{r['steps'] / 1e6:.0f} M"
     assert f"| not reached in {n} | stuck on push; {r['final_eval_success']:.2f} on push, lift never started |" in DETAILS
     assert f"| curriculum | not reached in {n} (stuck on push) | {r['final_eval_success']:.2f} on push; lift never started |" in DETAILS
+
+
+def test_dr_stall_peak_and_stop_in_prose_and_diagram():
+    r = T["lift_scr_dr_stalled"]
+    peak, stop = f"{r['max_rolling_success']:.2f}", f"{r['last_step'] / 1e6:.2f} M"
+    text = " ".join(DETAILS.split())
+    assert f"rolling success peaked {peak} at" in text and f"stopped at {stop}" in text   # At-a-glance diagram
+    assert f"Rolling success peaked at {peak} at" in text and f"by {stop}" in text        # failure story
+    assert f"on nominal physics at 1.0 M peaked at {peak} at" in text                    # Key points
+
+
+def test_stage_gate_sentence_matches_curriculum_defaults():
+    from so_arm100_rl.curriculum import DEFAULT_THRESHOLDS as G
+    assert G["reach"] == G["push"] and G["lift"] == G["pick_place"]
+    text = " ".join(DETAILS.split())
+    assert f"reaches {G['reach']} (reach, push) or {G['lift']} (lift)" in text
