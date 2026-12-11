@@ -60,3 +60,15 @@ def test_dr_vs_dr_real_table():
 def test_every_physics_table_is_checked():
     # 3 gap tables here + the DR A/B, arm C and two arm D tables (tests/test_readme_dr_ab.py)
     assert len(re.findall(r"^\| physics \|", README, re.M)) == 7
+
+
+def test_mean_drop_rows_and_diagram_match_runs():
+    """The 'mean drop' row of both nominal-vs-DR tables and the At-a-glance diagram, from compare_gap.table."""
+    from compare_gap import table
+    a, b = (json.load(open(os.path.join(ROOT, "runs", f))) for f in ("gap_nominal.json", "gap_dr.json"))
+    last = table(a, b).splitlines()[-1]
+    drop_a, drop_b, delta = [x.strip().replace("**", "") for x in last.strip("|").split("|")][1:4]
+    row = f"| **mean drop vs own nominal** (6 held-out cells) | {drop_a} | {drop_b} | {delta.replace('-', '−')} |"
+    assert README.count(row) == 2, row
+    lag = lambda r: f"{r['cells']['laggy']['success_rate']:.3f}"
+    assert f"mean held-out drop {drop_a} → {drop_b}<br/>laggy cell {lag(a)} → {lag(b)}" in README
