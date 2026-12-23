@@ -1,6 +1,6 @@
 # so-arm100-rl
 
-PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on: a domain-randomised fine-tune halves the mean held-out drop (0.144 → 0.067, most of it from the 3-step lag cell), and DR centred on real-arm fits leads under 3-step lag in 4 of 6 seeds, +0.122 ± 0.188: a lead smaller than its spread, not a shown effect.
+PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on: in one training run a domain-randomised fine-tune halves the mean held-out drop (0.144 → 0.067, most of it from the 3-step lag cell), and DR centred on real-arm fits leads under 3-step lag in 4 of 6 seeds, +0.122 ± 0.188: a lead smaller than its spread, not a shown effect.
 
 <img src="docs/media/dr_ab.png" width="720" alt="DR A/B over 6 training seeds: lift success per seed for --dr full and --dr centred on nominal, real_fit and laggy physics. The arms tie on nominal and real_fit; on laggy centred is ahead in 4 of 6 seeds, +0.122 ± 0.188.">
 
@@ -14,6 +14,8 @@ PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1
 
 Most of that gain is one cell, `laggy`: 0.458 → 0.760 success. Correction 2026-12-23: the mean drop was given as 0.120 → 0.056 over 6 cells, but the `slippery` cell has no effect in this simulator and only diluted the average.
 
+Correction 2026-12-24: the first sentence did not say that this is one training seed per policy, or that the fine-tuned policy had 10 M more training steps. A shorter fine-tune (3 M steps) with six training seeds gives 0.388 to 0.714 on `laggy`, mean 0.559, above 0.458 in 5 of 6. That supports a gain on `laggy`; the halving itself was measured once.
+
 The curriculum never reached lift, DR from scratch stalled, and every number is one simulated arm, not hardware. Per-cell tables, the DR A/B and what failed: [docs/DETAILS.md](docs/DETAILS.md). Walkthrough: https://aungkaung1928.github.io/projects/so-arm100.html
 
 ## Quick start
@@ -26,7 +28,7 @@ cd so-arm100-rl
 python3 -m venv .venv && . .venv/bin/activate                       # first time only
 pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu   # first time only
 pip install -r requirements.txt && pip install -e .                 # first time only, pulls the bench at a pinned commit
-python -m pytest tests         # 62 passed, 1 skipped (plot test needs matplotlib) in ~40 s: README numbers vs runs/*.json, env and PPO tests
+python -m pytest tests         # 63 passed, 1 skipped (plot test needs matplotlib) in ~40 s: README numbers vs runs/*.json, env and PPO tests
 ```
 
 Training, evaluation, ONNX export and Docker: [docs/DETAILS.md#reproducing](docs/DETAILS.md#reproducing).

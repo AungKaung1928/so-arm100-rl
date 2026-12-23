@@ -29,6 +29,15 @@ def test_short_numbers_in_details():
     assert "0.144 → 0.067" in flat and f"B is ahead in {k} of {n} seeds" in flat
 
 
+def test_one_training_run_is_said_and_the_six_seed_check_matches():
+    import json
+    load = lambda f: json.load(open(os.path.join(ROOT, "runs", f)))["cells"]["laggy"]["success_rate"]
+    six, nominal = [load(f"gap_ab_full_s{s}.json") for s in range(6)], load("gap_nominal.json")
+    assert "in one training run a domain-randomised fine-tune halves" in SHORT
+    assert (f"gives {min(six):.3f} to {max(six):.3f} on `laggy`, mean {sum(six) / 6:.3f}, above {nominal:.3f} "
+            f"in {sum(x > nominal for x in six)} of 6") in SHORT
+
+
 def test_dr_ab_plot_rebuilds_from_runs(tmp_path):
     import subprocess
     import sys
