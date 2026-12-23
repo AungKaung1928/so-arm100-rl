@@ -1,4 +1,5 @@
-"""README quick start's 'N passed[, M skipped]' equals the number of tests pytest collects."""
+"""README quick start's 'N passed[, M skipped]' equals the number of tests pytest collects.
+The command carries no -q: addopts already has one, and a second one hides the count it quotes."""
 import os
 import re
 import subprocess
@@ -9,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def test_readme_test_count_matches_collection():
     readme = open(os.path.join(ROOT, "README.md")).read()
-    (m,) = re.findall(r"python -m pytest -q tests +# (\d+) passed(?:, (\d+) skipped)?", readme)
+    (m,) = re.findall(r"python -m pytest tests +# (\d+) passed(?:, (\d+) skipped)?", readme)
     out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-o", "addopts=", "-p", "no:warnings", "tests"],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
     collected = sum("::" in line for line in out.splitlines())
