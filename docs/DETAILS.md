@@ -353,6 +353,7 @@ behaviour showed the failures.
 0.5–2×, sliding friction 0.5–1.5×, servo gain 0.6–1.4×, joint damping and
 frictionloss 0.5–2×, cube half-extent 10–15 mm, 0–2 steps of action latency,
 observation noise. `--dr none` trains on the vendored model as is.
+The joint-damping factor has no effect: the model's passive joint damping is 0, and velocity damping comes from the actuator term.
 
 The DR policy is therefore the nominal policy fine-tuned for 10 M more
 steps under `--dr full` (see failure 3), so the comparison is "same policy,
