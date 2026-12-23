@@ -1,10 +1,13 @@
 """Merge two eval_gap.py results into the headline table:
-nominal-trained vs DR-trained, per held-out physics, with the delta.
+nominal-trained vs DR-trained, per held-out physics, with the delta. The mean drop leaves out
+the in-range `dr` cell and the inert `slippery` cell.
 
     python compare_gap.py runs/gap_nominal.json runs/gap_dr.json
 """
 import json
 import sys
+
+INERT = ("slippery",)   # friction 0.3x never reaches the contact (docs/DETAILS.md): equals nominal, so not averaged
 
 
 def table(a, b, name_a="nominal-trained", name_b="DR-trained"):
@@ -18,7 +21,7 @@ def table(a, b, name_a="nominal-trained", name_b="DR-trained"):
     base_a = a["cells"].get("nominal", {}).get("success_rate")
     base_b = b["cells"].get("nominal", {}).get("success_rate")
     if base_a is not None and base_b is not None:
-        held = [k for k in cells if k not in ("nominal", "dr")]
+        held = [k for k in cells if k not in ("nominal", "dr") + INERT]
         gap_a = sum(base_a - a["cells"][k]["success_rate"] for k in held) / max(len(held), 1)
         gap_b = sum(base_b - b["cells"][k]["success_rate"] for k in held) / max(len(held), 1)
         lines.append(f"| **mean drop vs own nominal** | {gap_a:.3f} | {gap_b:.3f} | {gap_b - gap_a:+.3f} |")

@@ -2,7 +2,7 @@
 import json
 import os
 
-from compare_gap import table
+from compare_gap import INERT, table
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,15 +26,26 @@ def test_hand_computed_drop_skips_nominal_dr_and_unshared_cells():
     assert _last_row(md)[1:] == ["0.300", "0.100", "-0.200"]
 
 
+def test_inert_cell_is_shown_but_not_averaged():
+    a = _res({"nominal": 1.0, "slippery": 1.0, "x": 0.8})
+    b = _res({"nominal": 1.0, "slippery": 1.0, "x": 0.9})
+    md = table(a, b)
+    assert "| slippery |" in md and _last_row(md)[1:] == ["0.200", "0.100", "-0.100"]
+    # the saved runs agree that it is inert: identical to nominal for both policies
+    for f in ("gap_nominal.json", "gap_dr.json"):
+        c = json.load(open(os.path.join(ROOT, "runs", f)))["cells"]
+        assert c["slippery"]["success_rate"] == c["nominal"]["success_rate"]
+
+
 def test_no_drop_row_without_nominal_cell():
     md = table(_res({"x": 0.5}), _res({"x": 0.7}))
     assert "mean drop" not in md
 
 
 def test_saved_runs_reproduce_readme_headline():
-    # docs/DETAILS.md, held-out gap: mean drop 0.120 (nominal-trained) vs 0.056 (DR), -0.064
+    # docs/DETAILS.md, held-out gap: mean drop 0.144 (nominal-trained) vs 0.067 (DR), -0.077
     a, b = (json.load(open(os.path.join(ROOT, "runs", f))) for f in ("gap_nominal.json", "gap_dr.json"))
-    assert _last_row(table(a, b))[1:] == ["0.120", "0.056", "-0.064"]
+    assert _last_row(table(a, b))[1:] == ["0.144", "0.067", "-0.077"]
 
 
 def test_realfit_runs_match_readme_sentence():
@@ -60,7 +71,7 @@ def test_results_rows_match_saved_runs():
     lines = details.splitlines()
     assert any(l.startswith(f"| from scratch | {pg['from_scratch_steps_to_lift'] / 1e6:.3f} M |") for l in lines)
     # the held-out gap table appears twice (results + write-up); both copies end on this row
-    held = [k for k in a["cells"] if k in b["cells"] and k not in ("nominal", "dr")]
+    held = [k for k in a["cells"] if k in b["cells"] and k not in ("nominal", "dr") + INERT]
     da, db, dd = _last_row(table(a, b))[1:]
-    row = f"| **mean drop vs own nominal** ({len(held)} held-out cells) | {da} | {db} | {dd.replace('-', '−')} |"
+    row = f"| **mean drop vs own nominal** ({len(held)} active held-out cells) | {da} | {db} | {dd.replace('-', '−')} |"
     assert lines.count(row) == 2, row

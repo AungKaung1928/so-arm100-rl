@@ -14,7 +14,7 @@ flowchart LR
     end
     subgraph SCR["lift from scratch, --no-curriculum"]
         direction LR
-        N["nominal physics<br/>lift ≥ 0.6 at 0.996 M steps<br/>final eval 1.00 (20 episodes)"] -- "--init-from, +10 M steps under --dr full" --> FT["DR fine-tune<br/>mean held-out drop 0.120 → 0.056<br/>laggy cell 0.458 → 0.760"]
+        N["nominal physics<br/>lift ≥ 0.6 at 0.996 M steps<br/>final eval 1.00 (20 episodes)"] -- "--init-from, +10 M steps under --dr full" --> FT["DR fine-tune<br/>mean held-out drop 0.144 → 0.067<br/>laggy cell 0.458 → 0.760"]
         D["DR from scratch<br/>rolling success peaked 0.09 at 2.7 M<br/>exactly 0 for the last 700 updates, stopped at 4.89 M"]
     end
     style L stroke-dasharray: 5 5
@@ -33,7 +33,7 @@ Held-out gap, `compare_gap.py`, 100 episodes × 5 evaluation seeds per cell, ± 
 | noisy (3× obs noise) | 0.956 ± 0.017 | 0.948 ± 0.024 | −0.008 |
 | small (9 mm) | 0.878 ± 0.051 | 0.960 ± 0.020 | +0.082 |
 | dr (in-range) | 0.888 ± 0.038 | 0.958 ± 0.013 | +0.070 |
-| **mean drop vs own nominal** (6 held-out cells) | 0.120 | 0.056 | −0.064 |
+| **mean drop vs own nominal** (5 active held-out cells) | 0.144 | 0.067 | −0.077 |
 
 Servo fitted to real SO-100 data (`real_fit`: kp 0.78×, joint frictionloss 2.5×, from
 so-arm100-sim's real2sim fit; needs so-arm100-sim a6f1691 or later, the pinned v0.1.0 does not
@@ -163,8 +163,8 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 | PPO, lift from scratch, nominal | steps to lift ≥ 0.6 (rolling 100) | 0.996 M | seed 0; final eval 1.00 over 20 episodes |
 | PPO, curriculum reach → push → lift | steps to lift ≥ 0.6 | not reached in 20 M | stuck on push; 0.45 on push, lift never started |
 | PPO, lift from scratch, `--dr full` | rolling success | ≤ 0.09 through 4.9 M | stalled, stopped |
-| nominal-trained policy | mean drop vs own nominal | 0.120 | 6 held-out cells |
-| DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | 0.056 | 6 held-out cells |
+| nominal-trained policy | mean drop vs own nominal | 0.144 | 5 active held-out cells |
+| DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | 0.067 | 5 active held-out cells |
 | training throughput, 8 workers | env-steps/s | 3,043 (chunk 1), 2,425 (chunk 2) | chunk 2 on a shared host; DR fine-tune 2,546 |
 | one 20 M-step run | wall-clock | 2 h 10 min | 59 + 70 min |
 | ONNX export (DR fine-tune) | 1-thread latency p50 / p99 | 0.008 / 0.015 ms | n = 2000; max \|torch − onnx\| 2.1e-6; 298 kB / 73,990 parameters |
@@ -172,7 +172,7 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 
 ### Key points
 
-- **The DR fine-tune halves the mean held-out drop.** 0.120 → 0.056 over six held-out cells, almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost neither and the small cube and in-range `dr` cell gained 0.07–0.08.
+- **The DR fine-tune halves the mean held-out drop.** 0.144 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost neither and the small cube and in-range `dr` cell gained 0.07–0.08.
 - **The curriculum never reached lift.** Reach promoted at 54 k steps, push plateaued at rolling 0.60 against its 0.8 gate so 99.7% of the 20 M went to push, whereas lift from scratch crossed 0.6 at 0.996 M steps: the gate failed, not the transfer.
 - **DR from scratch stalled.** The recipe that crossed 0.6 on nominal physics at 1.0 M peaked at 0.09 at 2.7 M under `--dr full`, sat at exactly 0 for the last 700 updates and a return of 15–30 (nominal was at 150 by 1 M), and was replaced by a 10 M-step fine-tune of the nominal policy.
 - **Two training failures were visible only in the diagnostics.** Without `--target-kl 0.02` the clip fraction hit 0.77, approximate KL 1.44 and σ collapsed 0.50 → 0.054; with it, lift learned to hover the cube at 4.7–4.9 cm under the 5.0 cm line (3 of 20 probe episodes crossed) because success terminated the episode, fixed by `--no-terminate-on-success` for training only.
@@ -197,7 +197,7 @@ simulation" -- it can -- but two measured ones:
 **Status: measured on 2026-09-24, one training seed.** Nominal from
 scratch reaches lift ≥ 0.6 at 1.0 M steps; DR from scratch stalled (rolling
 success ≤ 0.09 through 4.9 M) and was stopped; a DR fine-tune of the nominal policy halves the mean
-held-out drop (0.120 → 0.056), almost all of it on action latency. The
+held-out drop (0.144 → 0.067), almost all of it on action latency. The
 curriculum never reached lift: it cleared reach at 54 k steps, then
 plateaued on push (rolling success at most 0.60 against the 0.8 gate) for
 the rest of the 20 M. Every number
@@ -383,11 +383,11 @@ python compare_gap.py runs/gap_nominal.json runs/gap_dr.json
 | noisy (3× obs noise) | 0.956 ± 0.017 | 0.948 ± 0.024 | −0.008 |
 | small (9 mm) | 0.878 ± 0.051 | 0.960 ± 0.020 | +0.082 |
 | dr (in-range) | 0.888 ± 0.038 | 0.958 ± 0.013 | +0.070 |
-| **mean drop vs own nominal** (6 held-out cells) | 0.120 | 0.056 | −0.064 |
+| **mean drop vs own nominal** (5 active held-out cells) | 0.144 | 0.067 | −0.077 |
 
 Each cell is 100 episodes × 5 seeds; ± is the sample standard deviation over
-seeds. The mean drop is over the six held-out cells (the `dr` cell is
-excluded), with a gain counted as a negative drop. Output of `compare_gap.py`. The scripted expert's own numbers on the same cells are in the bench
+seeds. The mean drop is over the five active held-out cells (the in-range `dr` cell
+and the inert `slippery` cell are excluded), with a gain counted as a negative drop. Output of `compare_gap.py`. The scripted expert's own numbers on the same cells are in the bench
 repository and are the ceiling to read these against.
 
 The DR fine-tune halves the mean drop, and almost all of it is one cell:
