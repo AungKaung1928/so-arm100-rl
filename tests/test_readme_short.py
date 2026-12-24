@@ -50,3 +50,20 @@ def test_dr_ab_plot_rebuilds_from_runs(tmp_path):
     subprocess.run([sys.executable, os.path.join(ROOT, "tools", "plot_dr_ab.py"),
                     os.path.join(ROOT, "runs", "dr_ab.json"), str(out)], check=True)
     assert out.stat().st_size > 10_000
+
+
+def test_laggy_gain_and_the_corrected_mean_drop_match_the_gap_runs():
+    import json
+    load = lambda f: json.load(open(os.path.join(ROOT, "runs", f)))
+    nominal, dr = load("gap_nominal.json"), load("gap_dr.json")
+    rate = lambda d, c: d["cells"][c]["success_rate"]
+    assert f"`laggy`: {rate(nominal, 'laggy'):.3f} → {rate(dr, 'laggy'):.3f} success" in SHORT
+    active = ("heavy", "weak", "laggy", "noisy", "small")
+    drop = lambda d, cells: sum(rate(d, "nominal") - rate(d, c) for c in cells) / len(cells)
+    assert f"({drop(nominal, active):.3f} → {drop(dr, active):.3f}, most of it from" in SHORT
+    six = active + ("slippery",)
+    assert rate(nominal, "slippery") == rate(nominal, "nominal") and rate(dr, "slippery") == rate(dr, "nominal")
+    assert f"was given as {drop(nominal, six):.3f} → {drop(dr, six):.3f} over 6 cells" in SHORT
+    for d in (nominal, dr):
+        assert (d["episodes"], d["seeds"]) == (100, 5)
+    assert "100 episodes × 5 seeds per held-out physics cell (heavy, weak, laggy, noisy, small)" in SHORT
