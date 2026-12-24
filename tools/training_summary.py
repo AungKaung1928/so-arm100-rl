@@ -41,7 +41,22 @@ out["lift_scr_nominal"] = {"steps": s["steps"], "chunk_env_steps_per_s": means, 
                            "num_envs": s["config"]["num_envs"], "final_eval_success": s["final_eval_success"],
                            "saturation_fraction": s["saturation_fraction"], "last_chunk_wall_s": s["wall_s_this_invocation"]}
 log, _ = load("lift_scr_dr_stalled")
-out["lift_scr_dr_stalled"] = {"last_step": log[-1]["step"], "max_rolling_success": max(x["rolling_success"] or 0 for x in log)}
+rs = [x["rolling_success"] or 0 for x in log]
+ret = [x["rolling_return"] for x in log[-1000:]]
+out["lift_scr_dr_stalled"] = {"last_step": log[-1]["step"], "max_rolling_success": max(rs),
+                              "peak_step": log[rs.index(max(rs))]["step"],
+                              "trailing_zero_success_updates": next(i for i, v in enumerate(reversed(rs)) if v),
+                              "return_last_1000_updates": [min(ret), max(ret)],
+                              "sigma_first_last": [log[0]["sigma"], log[-1]["sigma"]]}
+log, _ = load("lift_scr_nominal")
+at_1m = min(log, key=lambda x: abs(x["step"] - 1_000_000))
+out["lift_scr_nominal"]["rolling_return_at_1M"] = at_1m["rolling_return"]
+log, _ = load("lift_cur_nominal_nokl_aborted")
+out["lift_cur_nominal_nokl_aborted"] = {"last_step": log[-1]["step"], "stage": log[-1]["stage"],
+                                         "rolling_success": log[-1]["rolling_success"], "clipfrac": log[-1]["clipfrac"],
+                                         "approx_kl": log[-1]["approx_kl"], "sigma_first_last": [log[0]["sigma"], log[-1]["sigma"]]}
+log, _ = load("lift_scr_nominal_hover_aborted")
+out["lift_scr_nominal_hover_aborted"] = {"last_step": log[-1]["step"], "rolling_return": log[-1]["rolling_return"]}
 log, s = load("lift_ft_dr")
 out["lift_ft_dr"] = {"steps": s["steps"], "env_steps_per_s_mean": s["env_steps_per_s_mean"],
                      "saturation_fraction": s["saturation_fraction"], "wall_s": s["wall_s_this_invocation"]}

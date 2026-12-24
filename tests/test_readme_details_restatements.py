@@ -98,3 +98,23 @@ def test_throughput_prose():
     assert (f"At {us:.0f} µs a step the network is not the bottleneck anywhere in this stack: in training, "
             f"{s['num_envs']} workers at ~{round(c1, -1):,.0f} env-steps/s spend ~{per_step_ms:.1f} ms of one core per env step, "
             f"roughly {round(per_step_ms * 1e3 / us, -2):.0f} times the forward pass") in TEXT
+
+
+def test_training_failure_stories_match_the_logs():
+    """Failures 1 to 3 and their Key points lines, from the log facts kept in runs/training_summary.json."""
+    k, h, st = T["lift_cur_nominal_nokl_aborted"], T["lift_scr_nominal_hover_aborted"], T["lift_scr_dr_stalled"]
+    s0, s1 = k["sigma_first_last"]
+    assert k["stage"] == "push"
+    assert (f"By {k['last_step'] / 1e6:.2f} M steps it was still on `push` with rolling success {k['rolling_success']:.2f}, "
+            f"clip fraction {k['clipfrac']:.2f}, approximate KL {k['approx_kl']:.2f} and the policy σ collapsed from {s0:.2f} to {s1:.3f}") in TEXT
+    assert f"the clip fraction hit {k['clipfrac']:.2f}, approximate KL {k['approx_kl']:.2f} and σ collapsed {s0:.2f} → {s1:.3f}" in TEXT
+    assert f"while its return kept rising, to ~{round(h['rolling_return'], -1):.0f}." in TEXT
+    assert f"The run was stopped at {h['last_step'] / 1e6:.1f} M steps." in TEXT
+    peak = f"peaked at {st['max_rolling_success']:.2f} at {st['peak_step'] / 1e6:.1f} M"
+    assert f"Rolling success {peak} steps" in TEXT and f"{peak} under `--dr full`" in TEXT
+    lo, hi = (f"{x:.0f}" for x in st["return_last_1000_updates"])
+    assert f"its return sat at {lo}–{hi} over the last 1,000 updates" in TEXT and f"a return of {lo}–{hi} (nominal" in TEXT
+    a, b = st["sigma_first_last"]
+    assert f"σ had fallen from {a:.2f} to {b:.2f}" in TEXT
+    # written as lower bounds: "exactly 0 for the last 700 updates", "nominal was at 150 by 1 M"
+    assert st["trailing_zero_success_updates"] >= 700 and T["lift_scr_nominal"]["rolling_return_at_1M"] >= 150

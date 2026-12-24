@@ -9,11 +9,37 @@
   "num_envs": 8,
   "final_eval_success": 1.0,
   "saturation_fraction": 0.5814821044205236,
-  "last_chunk_wall_s": 4272.215855370001
+  "last_chunk_wall_s": 4272.215855370001,
+  "rolling_return_at_1M": 190.83304356950336
  },
  "lift_scr_dr_stalled": {
   "last_step": 4890624,
-  "max_rolling_success": 0.09
+  "max_rolling_success": 0.09,
+  "peak_step": 2734080,
+  "trailing_zero_success_updates": 1345,
+  "return_last_1000_updates": [
+   15.230537069234996,
+   30.362507275696842
+  ],
+  "sigma_first_last": [
+   0.49721941351890564,
+   0.35685351490974426
+  ]
+ },
+ "lift_cur_nominal_nokl_aborted": {
+  "last_step": 4457472,
+  "stage": "push",
+  "rolling_success": 0.02,
+  "clipfrac": 0.7730712890625,
+  "approx_kl": 1.4422344044141937,
+  "sigma_first_last": [
+   0.4966341257095337,
+   0.054364148527383804
+  ]
+ },
+ "lift_scr_nominal_hover_aborted": {
+  "last_step": 5735424,
+  "rolling_return": 240.7163566641137
  },
  "lift_ft_dr": {
   "steps": 10000384,
