@@ -1,0 +1,100 @@
+"""Numbers that docs/DETAILS.md states a second time in prose, or that no other README test read, against runs/*.json."""
+import json
+import os
+import statistics
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TEXT = " ".join(open(os.path.join(ROOT, "docs", "DETAILS.md")).read().split())
+
+
+def _run(name):
+    with open(os.path.join(ROOT, "runs", name)) as f:
+        return json.load(f)
+
+
+T = _run("training_summary.json")
+A, B = _run("gap_nominal.json"), _run("gap_dr.json")
+
+
+def _r(run, cell):
+    return f"{run['cells'][cell]['success_rate']:.3f}"
+
+
+def test_evaluation_protocol_lines():
+    for name in ("gap_nominal.json", "gap_dr.json", "gap_real.json", "gap_realfit_nominal.json", "gap_realfit_dr.json"):
+        r = _run(name)
+        assert (r["episodes"], r["seeds"]) == (100, 5), name
+    assert "100 episodes × 5 evaluation seeds per cell" in TEXT and "Each cell is 100 episodes × 5 seeds" in TEXT
+    assert "same 100 × 5 (`runs/gap_real.json`)" in TEXT and "`eval_gap.py --physics nominal real_fit`, same 100 × 5" in TEXT
+    assert f"`runs/action_stats.json`, {_run('action_stats.json')['episodes']} episodes each)" in TEXT
+    assert f"per-step `grasped` flag, {_run('lag_failmode.json')['episodes']} episodes per policy)" in TEXT
+
+
+def test_gap_prose_restates_the_table():
+    assert f"more than half its success ({_r(A, 'nominal')} → {_r(A, 'laggy')})" in TEXT
+    assert f"a quarter ({_r(B, 'nominal')} → {_r(B, 'laggy')})" in TEXT
+    gain = sorted(B["cells"][c]["success_rate"] - A["cells"][c]["success_rate"] for c in ("small", "dr"))
+    span = f"{gain[0]:.2f}–{gain[1]:.2f}"
+    assert f"in-range `dr` cell gained {span}." in TEXT and f"the in-range DR cell gain {span}." in TEXT
+    from compare_gap import table
+    last = [x.strip().replace("**", "") for x in table(A, B).splitlines()[-1].strip("|").split("|")]
+    assert f"held-out drop ({last[1]} → {last[2]}), almost all of it on action latency" in TEXT
+
+
+def test_old_six_cell_mean_drop():
+    """The figure printed until 2026-12-23 averaged the inert slippery cell in."""
+    six = ("heavy", "slippery", "weak", "laggy", "noisy", "small")
+    old = [statistics.mean(r["cells"]["nominal"]["success_rate"] - r["cells"][c]["success_rate"] for c in six) for r in (A, B)]
+    assert f"(until 2026-12-23 this said {old[0]:.3f} → {old[1]:.3f} over six:" in TEXT
+
+
+def test_dr_ab_first_four_seeds():
+    d = _run("dr_ab.json")["cells"]["laggy"]["diff"]
+    assert f"Seeds 0–3 alone gave {statistics.mean(d[:4]):+.3f} ± {statistics.stdev(d[:4]):.3f} with B ahead in every seed" in TEXT
+    assert all(x > 0 for x in d[:4]) and all(x < 0 for x in d[4:])      # "seeds 4 and 5 both reversed it"
+
+
+def test_curriculum_prose():
+    c, pg = T["lift_cur_nominal"], _run("push_gate_bound.json")
+    (step, src, dst, gate), = c["transitions"]
+    assert (src, dst) == ("reach", "push")
+    k = f"{step / 1e3:.0f} k steps"
+    assert TEXT.count(f"Reach promoted at {k}") == 2 and f"it cleared reach at {k}" in TEXT
+    share = f"{100 * (c['steps'] - step) / c['steps']:.1f}%"
+    total = f"{c['steps'] / 1e6:.0f} M"
+    assert f"against its {gate} gate so {share} of the {total} went to push" in TEXT
+    assert f"so {share} of the budget went to push" in TEXT
+    peak = f"{pg['push_peak']:.2f}"
+    at = pg["first_step_push_at_gate"][f"{pg['push_peak']:.1f}"]
+    assert f"rolling success peaked at {peak} (at {at / 1e6:.1f} M) against its {gate} gate" in TEXT
+    assert f"(rolling success at most {peak} against the {gate} gate) for the rest of the {total}" in TEXT
+
+
+def test_from_scratch_and_stalled_prose():
+    pg, st = _run("push_gate_bound.json"), T["lift_scr_dr_stalled"]
+    m = f"{pg['from_scratch_steps_to_lift'] / 1e6:.1f} M"
+    assert f"scratch reaches lift ≥ 0.6 at {m} steps" in TEXT
+    assert f"(rolling success ≤ {st['max_rolling_success']:.2f} through {st['last_step'] / 1e6:.1f} M) and was stopped" in TEXT
+    s = T["lift_scr_nominal"]
+    assert f"| from scratch | {pg['from_scratch_steps_to_lift'] / 1e6:.3f} M | {s['final_eval_success']:.2f} | 1 (seed 0) |" in TEXT
+    r = T["lift_ft_real"]
+    assert f"own {r['eval_episodes']}-episode eval stayed 0.70–1.00 throughout (final {r['final_eval_success']:.2f})" in TEXT
+
+
+def test_throughput_prose():
+    s, ft, o = T["lift_scr_nominal"], T["lift_ft_dr"], _run("onnx.json")
+    c1, c2 = s["chunk_env_steps_per_s"]
+    assert f"| training throughput, {s['num_envs']} workers |" in TEXT and f"training env-steps/s, {s['num_envs']} workers" in TEXT
+    assert f"Treat {c1:,.0f} as the clean figure and {c2:,.0f} as what a shared machine gives" in TEXT
+    assert (f"ended at {100 * s['saturation_fraction']:.0f} % for the nominal run and "
+            f"{100 * ft['saturation_fraction']:.0f} % for the DR fine-tune") in TEXT
+    assert (f"The DR fine-tune ran at {ft['env_steps_per_s_mean']:,.0f} env-steps/s mean, "
+            f"{ft['steps'] / 1e6:.0f} M steps in {ft['wall_s'] / 60:.0f} min") in TEXT
+    # chunk 2 of the 20 M run from its summary; chunk 1 (59 min) has no file, the total is their sum
+    w = round(s["last_chunk_wall_s"] / 60)
+    assert f"| 2 h 10 min | 59 + {w} min" in TEXT and f"| 2 h 10 min (59 + {w} min) |" in TEXT and 59 + w == 130
+    us = o["latency"]["p50_ms"] * 1e3
+    per_step_ms = 1e3 * s["num_envs"] / c1
+    assert (f"At {us:.0f} µs a step the network is not the bottleneck anywhere in this stack: in training, "
+            f"{s['num_envs']} workers at ~{round(c1, -1):,.0f} env-steps/s spend ~{per_step_ms:.1f} ms of one core per env step, "
+            f"roughly {round(per_step_ms * 1e3 / us, -2):.0f} times the forward pass") in TEXT

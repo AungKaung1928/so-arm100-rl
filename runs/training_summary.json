@@ -5,7 +5,11 @@
    3043.1470020073957,
    2424.7823161785464
   ],
-  "chunk_split_step": 10000384
+  "chunk_split_step": 10000384,
+  "num_envs": 8,
+  "final_eval_success": 1.0,
+  "saturation_fraction": 0.5814821044205236,
+  "last_chunk_wall_s": 4272.215855370001
  },
  "lift_scr_dr_stalled": {
   "last_step": 4890624,
@@ -13,7 +17,14 @@
  },
  "lift_ft_dr": {
   "steps": 10000384,
-  "env_steps_per_s_mean": 2545.9025607992717
+  "env_steps_per_s_mean": 2545.9025607992717,
+  "saturation_fraction": 0.7827570754616356,
+  "wall_s": 4079.7503292269994
+ },
+ "lift_ft_real": {
+  "steps": 10000384,
+  "final_eval_success": 0.95,
+  "eval_episodes": 20
  },
  "lift_cur_nominal": {
   "steps": 20000768,

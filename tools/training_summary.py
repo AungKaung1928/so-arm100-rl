@@ -37,11 +37,17 @@ def chunks(log, last_mean):
 out = {}
 log, s = load("lift_scr_nominal")
 means, split = chunks(log, s["env_steps_per_s_mean"])
-out["lift_scr_nominal"] = {"steps": s["steps"], "chunk_env_steps_per_s": means, "chunk_split_step": split}
+out["lift_scr_nominal"] = {"steps": s["steps"], "chunk_env_steps_per_s": means, "chunk_split_step": split,
+                           "num_envs": s["config"]["num_envs"], "final_eval_success": s["final_eval_success"],
+                           "saturation_fraction": s["saturation_fraction"], "last_chunk_wall_s": s["wall_s_this_invocation"]}
 log, _ = load("lift_scr_dr_stalled")
 out["lift_scr_dr_stalled"] = {"last_step": log[-1]["step"], "max_rolling_success": max(x["rolling_success"] or 0 for x in log)}
 log, s = load("lift_ft_dr")
-out["lift_ft_dr"] = {"steps": s["steps"], "env_steps_per_s_mean": s["env_steps_per_s_mean"]}
+out["lift_ft_dr"] = {"steps": s["steps"], "env_steps_per_s_mean": s["env_steps_per_s_mean"],
+                     "saturation_fraction": s["saturation_fraction"], "wall_s": s["wall_s_this_invocation"]}
+_, s = load("lift_ft_real")
+out["lift_ft_real"] = {"steps": s["steps"], "final_eval_success": s["final_eval_success"],
+                       "eval_episodes": s["config"]["eval_episodes"]}
 log, s = load("lift_cur_nominal")
 out["lift_cur_nominal"] = {"steps": s["steps"], "final_stage": s["final_stage"], "transitions": s["transitions"],
                            "final_eval_success": s["final_eval_success"],

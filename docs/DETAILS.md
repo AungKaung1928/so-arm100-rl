@@ -166,7 +166,7 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 | nominal-trained policy | mean drop vs own nominal | 0.144 | 5 active held-out cells |
 | DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | 0.067 | 5 active held-out cells |
 | training throughput, 8 workers | env-steps/s | 3,043 (chunk 1), 2,425 (chunk 2) | chunk 2 on a shared host; DR fine-tune 2,546 |
-| one 20 M-step run | wall-clock | 2 h 10 min | 59 + 70 min |
+| one 20 M-step run | wall-clock | 2 h 10 min | 59 + 71 min (chunk 2 read 70 until 2026-12-24; its run summary gives 71.2) |
 | ONNX export (DR fine-tune) | 1-thread latency p50 / p99 | 0.008 / 0.015 ms | n = 2000; max \|torch − onnx\| 2.1e-6; 298 kB / 73,990 parameters |
 | Docker image | tests inside | 54 passed, 1 skipped | 1.84 GB, built 2026-11-23 |
 
@@ -426,7 +426,7 @@ budget_hours = total_steps / (env_steps_per_s_training × 3600)
 |---|---|
 | training env-steps/s, 8 workers (`train.py` log, mean over updates) | 3,043 (chunk 1), 2,425 (chunk 2) |
 | steps to lift ≥ 0.6 with curriculum | not reached in 20 M (stage stuck at push) |
-| wall-clock for one 20 M-step run | 2 h 10 min (59 + 70 min) |
+| wall-clock for one 20 M-step run | 2 h 10 min (59 + 71 min) |
 
 Runs are chunked (`--chunk-steps`, `--resume`) because the machine is shared
 and is never left unattended; the checkpoint carries model, optimizer,
