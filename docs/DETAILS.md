@@ -31,7 +31,7 @@ Held-out gap, `compare_gap.py`, 100 episodes × 5 evaluation seeds per cell, ± 
 | weak (kp 0.45×) | 0.982 ± 0.013 | 1.000 ± 0.000 | +0.018 |
 | laggy (3 steps) | 0.458 ± 0.052 | 0.760 ± 0.030 | **+0.302** |
 | noisy (3× obs noise) | 0.956 ± 0.017 | 0.948 ± 0.024 | −0.008 |
-| small (9 mm) | 0.848 ± 0.030 | 0.966 ± 0.027 | +0.118 |
+| small (18 mm wide) | 0.848 ± 0.030 | 0.966 ± 0.027 | +0.118 |
 | dr (in-range) | 0.874 ± 0.019 | 0.972 ± 0.013 | +0.098 |
 | **mean drop vs own nominal** (5 active held-out cells) | 0.152 | 0.067 | −0.085 |
 
@@ -401,7 +401,7 @@ python compare_gap.py runs/gap_nominal.json runs/gap_dr.json
 | weak (kp 0.45×) | 0.982 ± 0.013 | 1.000 ± 0.000 | +0.018 |
 | laggy (3 steps) | 0.458 ± 0.052 | 0.760 ± 0.030 | **+0.302** |
 | noisy (3× obs noise) | 0.956 ± 0.017 | 0.948 ± 0.024 | −0.008 |
-| small (9 mm) | 0.848 ± 0.030 | 0.966 ± 0.027 | +0.118 |
+| small (18 mm wide) | 0.848 ± 0.030 | 0.966 ± 0.027 | +0.118 |
 | dr (in-range) | 0.874 ± 0.019 | 0.972 ± 0.013 | +0.098 |
 | **mean drop vs own nominal** (5 active held-out cells) | 0.152 | 0.067 | −0.085 |
 
