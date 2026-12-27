@@ -15,7 +15,7 @@ flowchart LR
     subgraph SCR["lift from scratch, --no-curriculum"]
         direction LR
         N["nominal physics<br/>lift ≥ 0.6 at 0.996 M steps<br/>final eval 1.00 (20 episodes)"] -- "--init-from, +10 M steps under --dr full" --> FT["DR fine-tune<br/>mean held-out drop 0.144 → 0.067<br/>laggy cell 0.458 → 0.760"]
-        D["DR from scratch<br/>rolling success peaked 0.09 at 2.7 M<br/>exactly 0 for the last 700 updates, stopped at 4.89 M"]
+        D["DR from scratch<br/>rolling success peaked 0.09 at 2.7 M<br/>exactly 0 for the last 1,345 updates, stopped at 4.89 M"]
     end
     style L stroke-dasharray: 5 5
     style D stroke-dasharray: 5 5
@@ -174,7 +174,7 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 
 - **The DR fine-tune halves the mean held-out drop.** 0.144 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost neither and the small cube and in-range `dr` cell gained 0.07–0.08.
 - **The curriculum never reached lift.** Reach promoted at 54 k steps, push plateaued at rolling 0.60 against its 0.8 gate so 99.7% of the 20 M went to push, whereas lift from scratch crossed 0.6 at 0.996 M steps: the gate failed, not the transfer.
-- **DR from scratch stalled.** The recipe that crossed 0.6 on nominal physics at 1.0 M peaked at 0.09 at 2.7 M under `--dr full`, sat at exactly 0 for the last 700 updates and a return of 15–30 (nominal was at 150 by 1 M), and was replaced by a 10 M-step fine-tune of the nominal policy.
+- **DR from scratch stalled.** The recipe that crossed 0.6 on nominal physics at 1.0 M peaked at 0.09 at 2.7 M under `--dr full`, sat at exactly 0 for the last 1,345 updates and a return of 15–30 (nominal was at 191 at 1 M), and was replaced by a 10 M-step fine-tune of the nominal policy.
 - **Two training failures were visible only in the diagnostics.** Without `--target-kl 0.02` the clip fraction hit 0.77, approximate KL 1.44 and σ collapsed 0.50 → 0.054; with it, lift learned to hover the cube at 4.7–4.9 cm under the 5.0 cm line (3 of 20 probe episodes crossed) because success terminated the episode, fixed by `--no-terminate-on-success` for training only.
 - **One training seed per column, and 30 M vs 20 M steps.** Every ± is over evaluation seeds of one trained policy, the DR column has 10 M more training steps, and the 30 M-step nominal control that separates randomisation from training length has not been run; nothing here is a claim about the physical arm.
 
@@ -335,8 +335,8 @@ change -- only the incentive did. The run was stopped at 5.7 M steps.
 **3. Domain randomisation from scratch stalled.** The same
 recipe that crossed 0.6 on nominal physics at 1.0 M steps was run with
 `--dr full`. Rolling success peaked at 0.09 at 2.7 M steps, and by 4.89 M
-it had been exactly 0 for the last 700 updates, its return sat at 15–30 over the last 1,000 updates (the nominal run was at
-150 by 1 M), σ had fallen from 0.50 to 0.36, and KL and clip fraction were
+it had been exactly 0 for the last 1,345 updates, its return sat at 15–30 over the last 1,000 updates (the nominal run was at
+191 at 1 M), σ had fallen from 0.50 to 0.36, and KL and clip fraction were
 normal: not an unstable update but a policy that stopped improving while
 mass, friction, gain and size moved every episode. No probe was run on it,
 so where in the motion it fails is not measured.

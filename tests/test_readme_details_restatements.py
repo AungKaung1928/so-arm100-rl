@@ -116,5 +116,7 @@ def test_training_failure_stories_match_the_logs():
     assert f"its return sat at {lo}–{hi} over the last 1,000 updates" in TEXT and f"a return of {lo}–{hi} (nominal" in TEXT
     a, b = st["sigma_first_last"]
     assert f"σ had fallen from {a:.2f} to {b:.2f}" in TEXT
-    # written as lower bounds: "exactly 0 for the last 700 updates", "nominal was at 150 by 1 M"
-    assert st["trailing_zero_success_updates"] >= 700 and T["lift_scr_nominal"]["rolling_return_at_1M"] >= 150
+    n = f"exactly 0 for the last {st['trailing_zero_success_updates']:,} updates"
+    assert TEXT.count(n) == 3
+    r = round(T["lift_scr_nominal"]["rolling_return_at_1M"])
+    assert f"(nominal was at {r} at 1 M)" in TEXT and f"(the nominal run was at {r} at 1 M)" in TEXT
