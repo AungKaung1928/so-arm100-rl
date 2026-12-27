@@ -16,23 +16,23 @@
         3,
         4
       ],
-      "success_rate": 0.8940000000000001,
-      "success_std": 0.053197744313081496,
+      "success_rate": 0.908,
+      "success_std": 0.03271085446759224,
       "per_seed": [
-        0.81,
-        0.94,
-        0.89,
-        0.89,
-        0.94
+        0.86,
+        0.95,
+        0.9,
+        0.92,
+        0.91
       ],
-      "return_mean": 9.238540306162113,
-      "steps_mean": 41.696,
+      "return_mean": 9.004224978302688,
+      "steps_mean": 43.186,
       "first_success_p50": 18.0,
-      "first_success_p90": 58.0,
-      "wall_s": 10.025131951006188,
+      "first_success_p90": 64.0,
+      "wall_s": 15.768060688998958,
       "so_arm100_sim": "0.1.0",
       "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
-      "date": "2026-11-22 04:34"
+      "date": "2026-12-28 00:45"
     },
     "slippery": {
       "task": "lift:red",
@@ -139,6 +139,71 @@
       "success_rate": 0.99,
       "success_std": 0.012247448713915901,
       "per_seed": [
+        0.97,
+        0.99,
+        0.99,
+        1.0,
+        1.0
+      ],
+      "return_mean": 8.178087598542705,
+      "steps_mean": 29.436,
+      "first_success_p50": 24.0,
+      "first_success_p90": 48.60000000000002,
+      "wall_s": 10.571812874999523,
+      "so_arm100_sim": "0.1.0",
+      "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+      "date": "2026-12-28 00:45"
+    }
+  },
+  "so_arm100_sim": "0.1.0",
+  "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+  "date": "2026-11-22 04:35",
+  "cells_before_2026-12-28": {
+    "heavy": {
+      "task": "lift:red",
+      "physics": "heavy",
+      "dr": null,
+      "n_episodes": 100,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "success_rate": 0.8940000000000001,
+      "success_std": 0.053197744313081496,
+      "per_seed": [
+        0.81,
+        0.94,
+        0.89,
+        0.89,
+        0.94
+      ],
+      "return_mean": 9.238540306162113,
+      "steps_mean": 41.696,
+      "first_success_p50": 18.0,
+      "first_success_p90": 58.0,
+      "wall_s": 10.025131951006188,
+      "so_arm100_sim": "0.1.0",
+      "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+      "date": "2026-11-22 04:34"
+    },
+    "small": {
+      "task": "lift:red",
+      "physics": "small",
+      "dr": null,
+      "n_episodes": 100,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "success_rate": 0.99,
+      "success_std": 0.012247448713915901,
+      "per_seed": [
         1.0,
         0.99,
         0.97,
@@ -154,8 +219,5 @@
       "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
       "date": "2026-11-22 04:35"
     }
-  },
-  "so_arm100_sim": "0.1.0",
-  "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
-  "date": "2026-11-22 04:35"
+  }
 }

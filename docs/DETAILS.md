@@ -14,7 +14,7 @@ flowchart LR
     end
     subgraph SCR["lift from scratch, --no-curriculum"]
         direction LR
-        N["nominal physics<br/>lift ≥ 0.6 at 0.996 M steps<br/>final eval 1.00 (20 episodes)"] -- "--init-from, +10 M steps under --dr full" --> FT["DR fine-tune<br/>mean held-out drop 0.144 → 0.067<br/>laggy cell 0.458 → 0.760"]
+        N["nominal physics<br/>lift ≥ 0.6 at 0.996 M steps<br/>final eval 1.00 (20 episodes)"] -- "--init-from, +10 M steps under --dr full" --> FT["DR fine-tune<br/>mean held-out drop 0.152 → 0.067<br/>laggy cell 0.458 → 0.760"]
         D["DR from scratch<br/>rolling success peaked 0.09 at 2.7 M<br/>exactly 0 for the last 1,345 updates, stopped at 4.89 M"]
     end
     style L stroke-dasharray: 5 5
@@ -26,14 +26,29 @@ Held-out gap, `compare_gap.py`, 100 episodes × 5 evaluation seeds per cell, ± 
 | physics | nominal-trained | DR fine-tuned | delta |
 |---|---|---|---|
 | nominal | 0.998 ± 0.004 | 0.998 ± 0.004 | +0.000 |
-| heavy (mass 3×) | 0.998 ± 0.004 | 0.988 ± 0.008 | −0.010 |
+| heavy (mass 3×) | 0.986 ± 0.005 | 0.982 ± 0.011 | −0.004 |
 | slippery (friction 0.3×, inert) | 0.998 ± 0.004 | 0.998 ± 0.004 | +0.000 |
 | weak (kp 0.45×) | 0.982 ± 0.013 | 1.000 ± 0.000 | +0.018 |
 | laggy (3 steps) | 0.458 ± 0.052 | 0.760 ± 0.030 | **+0.302** |
 | noisy (3× obs noise) | 0.956 ± 0.017 | 0.948 ± 0.024 | −0.008 |
-| small (9 mm) | 0.878 ± 0.051 | 0.960 ± 0.020 | +0.082 |
-| dr (in-range) | 0.888 ± 0.038 | 0.958 ± 0.013 | +0.070 |
-| **mean drop vs own nominal** (5 active held-out cells) | 0.144 | 0.067 | −0.077 |
+| small (9 mm) | 0.848 ± 0.030 | 0.966 ± 0.027 | +0.118 |
+| dr (in-range) | 0.874 ± 0.019 | 0.972 ± 0.013 | +0.098 |
+| **mean drop vs own nominal** (5 active held-out cells) | 0.152 | 0.067 | −0.085 |
+
+Correction 2026-12-28: the `heavy`, `small` and `dr` cells were evaluated again with so-arm100-sim 23fd08a. Before that,
+changing the cube's mass or size in the bench left MuJoCo's stored contact fields at the nominal cube's values. Same
+policies, seeds and episodes; the unaffected control cell came out identical seed by seed for all 11 policies.
+
+| success, before and now | heavy | now | small | now | dr | now |
+|---|---|---|---|---|---|---|
+| nominal-trained | 0.998 | 0.986 | 0.878 | 0.848 | 0.888 | 0.874 |
+| DR fine-tuned | 0.988 | 0.982 | 0.960 | 0.966 | 0.958 | 0.972 |
+| `--dr real` fine-tuned | 0.924 | 0.882 | 0.792 | 0.788 | 0.876 | 0.906 |
+
+The mean drop of the nominal-trained policy was given as 0.144 and is 0.152; the fine-tuned one stays at 0.067.
+**Every policy trained with `--dr` was trained on the old contact fields and is evaluated on the corrected ones.** None was
+trained again, so the effect on training is not measured. To repeat a training run as it was, install
+so-arm100-sim 87d6413.
 
 Servo fitted to real SO-100 data (`real_fit`: kp 0.78×, joint frictionloss 2.5×, from
 so-arm100-sim's real2sim fit; needs so-arm100-sim a6f1691 or later, the pinned v0.1.0 does not
@@ -52,14 +67,14 @@ seed 0, 10 M steps, target-kl 0.02; the only config difference is `dr: real`), t
 | physics | DR fine-tuned | `--dr real` fine-tuned | delta |
 |---|---|---|---|
 | nominal | 0.998 ± 0.004 | 0.914 ± 0.027 | −0.084 |
-| heavy (mass 3×) | 0.988 ± 0.008 | 0.924 ± 0.035 | −0.064 |
+| heavy (mass 3×) | 0.982 ± 0.011 | 0.882 ± 0.028 | −0.100 |
 | slippery | 0.998 ± 0.004 | 0.914 ± 0.027 | −0.084 |
 | weak | 1.000 ± 0.000 | 0.960 ± 0.019 | −0.040 |
 | laggy | 0.760 ± 0.030 | 0.506 ± 0.060 | −0.254 |
 | noisy | 0.948 ± 0.024 | 0.938 ± 0.013 | −0.010 |
-| small | 0.960 ± 0.020 | 0.792 ± 0.075 | −0.168 |
+| small | 0.966 ± 0.027 | 0.788 ± 0.058 | −0.178 |
 | real_fit | 0.992 ± 0.013 | 0.930 ± 0.033 | −0.062 |
-| dr (default ranges) | 0.958 ± 0.013 | 0.876 ± 0.009 | −0.082 |
+| dr (default ranges) | 0.972 ± 0.013 | 0.906 ± 0.021 | −0.066 |
 
 Widening friction to cover the real fits made this policy worse on every cell, including
 `real_fit`, which is now inside its training range. One training seed each, so a training-seed
@@ -107,8 +122,8 @@ that tries again after losing contact; the flag also counts brief contacts, so t
 of the counts, not a measured mechanism. Four seeds; read it as a direction, not an effect size.
 
 The lead is specific to lag. The same eight policies on the other held-out cells
-(`runs/gap_abx_*.json`, 100 × 5 each), paired B − A: heavy +0.037 ± 0.098, weak +0.032 ± 0.065,
-noisy +0.048 ± 0.092, small +0.065 ± 0.110, each smaller than its spread and none with B ahead in
+(`runs/gap_abx_*.json`, 100 × 5 each), paired B − A: heavy +0.035 ± 0.070, weak +0.032 ± 0.065,
+noisy +0.048 ± 0.092, small +0.072 ± 0.100, each smaller than its spread and none with B ahead in
 all four seeds. `slippery` is left out: it is inert (see below) and repeats `nominal`.
 
 Arm C, `--dr both` (`DRConfig.real_both()`: kp 0.38–0.77×, frictionloss 1.7–2.8×, spanning the
@@ -163,7 +178,7 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 | PPO, lift from scratch, nominal | steps to lift ≥ 0.6 (rolling 100) | 0.996 M | seed 0; final eval 1.00 over 20 episodes |
 | PPO, curriculum reach → push → lift | steps to lift ≥ 0.6 | not reached in 20 M | stuck on push; 0.45 on push, lift never started |
 | PPO, lift from scratch, `--dr full` | rolling success | ≤ 0.09 through 4.9 M | stalled, stopped |
-| nominal-trained policy | mean drop vs own nominal | 0.144 | 5 active held-out cells |
+| nominal-trained policy | mean drop vs own nominal | 0.152 | 5 active held-out cells |
 | DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | 0.067 | 5 active held-out cells |
 | training throughput, 8 workers | env-steps/s | 3,043 (chunk 1), 2,425 (chunk 2) | chunk 2 on a shared host; DR fine-tune 2,546 |
 | one 20 M-step run | wall-clock | 2 h 10 min | 59 + 71 min (chunk 2 read 70 until 2026-12-24; its run summary gives 71.2) |
@@ -172,7 +187,7 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 
 ### Key points
 
-- **The DR fine-tune halves the mean held-out drop.** 0.144 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost neither and the small cube and in-range `dr` cell gained 0.07–0.08.
+- **The DR fine-tune halves the mean held-out drop.** 0.152 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost either at most 0.016 and the small cube and in-range `dr` cell gained 0.10–0.12.
 - **The curriculum never reached lift.** Reach promoted at 54 k steps, push plateaued at rolling 0.60 against its 0.8 gate so 99.7% of the 20 M went to push, whereas lift from scratch crossed 0.6 at 0.996 M steps: the gate failed, not the transfer.
 - **DR from scratch stalled.** The recipe that crossed 0.6 on nominal physics at 1.0 M peaked at 0.09 at 2.7 M under `--dr full`, sat at exactly 0 for the last 1,345 updates and a return of 15–30 (nominal was at 191 at 1 M), and was replaced by a 10 M-step fine-tune of the nominal policy.
 - **Two training failures were visible only in the diagnostics.** Without `--target-kl 0.02` the clip fraction hit 0.77, approximate KL 1.44 and σ collapsed 0.50 → 0.054; with it, lift learned to hover the cube at 4.7–4.9 cm under the 5.0 cm line (3 of 20 probe episodes crossed) because success terminated the episode, fixed by `--no-terminate-on-success` for training only.
@@ -197,7 +212,7 @@ simulation" -- it can -- but two measured ones:
 **Status: measured on 2026-09-24, one training seed.** Nominal from
 scratch reaches lift ≥ 0.6 at 1.0 M steps; DR from scratch stalled (rolling
 success ≤ 0.09 through 4.9 M) and was stopped; a DR fine-tune of the nominal policy halves the mean
-held-out drop (0.144 → 0.067), almost all of it on action latency. The
+held-out drop (0.152 → 0.067), almost all of it on action latency. The
 curriculum never reached lift: it cleared reach at 54 k steps, then
 plateaued on push (rolling success at most 0.60 against the 0.8 gate) for
 the rest of the 20 M. Every number
@@ -381,14 +396,14 @@ python compare_gap.py runs/gap_nominal.json runs/gap_dr.json
 | physics | nominal-trained | DR fine-tuned | delta |
 |---|---|---|---|
 | nominal | 0.998 ± 0.004 | 0.998 ± 0.004 | +0.000 |
-| heavy (mass 3×) | 0.998 ± 0.004 | 0.988 ± 0.008 | −0.010 |
+| heavy (mass 3×) | 0.986 ± 0.005 | 0.982 ± 0.011 | −0.004 |
 | slippery (friction 0.3×, inert) | 0.998 ± 0.004 | 0.998 ± 0.004 | +0.000 |
 | weak (kp 0.45×) | 0.982 ± 0.013 | 1.000 ± 0.000 | +0.018 |
 | laggy (3 steps) | 0.458 ± 0.052 | 0.760 ± 0.030 | **+0.302** |
 | noisy (3× obs noise) | 0.956 ± 0.017 | 0.948 ± 0.024 | −0.008 |
-| small (9 mm) | 0.878 ± 0.051 | 0.960 ± 0.020 | +0.082 |
-| dr (in-range) | 0.888 ± 0.038 | 0.958 ± 0.013 | +0.070 |
-| **mean drop vs own nominal** (5 active held-out cells) | 0.144 | 0.067 | −0.077 |
+| small (9 mm) | 0.848 ± 0.030 | 0.966 ± 0.027 | +0.118 |
+| dr (in-range) | 0.874 ± 0.019 | 0.972 ± 0.013 | +0.098 |
+| **mean drop vs own nominal** (5 active held-out cells) | 0.152 | 0.067 | −0.085 |
 
 Each cell is 100 episodes × 5 seeds; ± is the sample standard deviation over
 seeds. The mean drop is over the five active held-out cells (the in-range `dr` cell
@@ -398,10 +413,10 @@ repository and are the ceiling to read these against.
 The DR fine-tune halves the mean drop, and almost all of it is one cell:
 three steps of action latency, one step past the DR range, costs the
 nominal policy more than half its success (0.998 → 0.458) and the DR policy
-a quarter (0.998 → 0.760). The mass shift costs neither policy anything.
+a quarter (0.998 → 0.760). The mass shift costs either policy at most 0.016.
 The friction row says nothing at all: the `slippery` cell is inert (see the
 bench README), so it equals nominal by construction. The small cube and
-the in-range DR cell gain 0.07–0.08. Two things weaken the claim: one
+the in-range DR cell gain 0.10–0.12. Two things weaken the claim: one
 training seed per column (the ± is over evaluation seeds only, so it says
 nothing about how a second training run would land), and the DR column
 has 10 M more steps of training, so part of the gain may be training

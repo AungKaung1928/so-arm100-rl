@@ -142,7 +142,7 @@ def test_arm_d_tables_and_t_match_runs():
     lo, hi = DRConfig.real_centred_lag().latency
     assert f"`latency=({lo}, {hi})`" in text
     pin = open(os.path.join(ROOT, "requirements.txt")).read().split("so-arm100-sim.git@")[1][:7]
-    assert f"so-arm100-sim {pin} or later" in text                 # arm D needs the pinned bench
+    assert f"evaluated again with so-arm100-sim {pin}." in text    # the pinned bench is the corrected one
     lag = s["cells"]["laggy"]["diff"]                              # s = D vs B
     assert all(d < 0 for c in s["cells"].values() for d in c["diff"])   # "behind B on every cell in every seed"
     assert f"below B on `laggy` by {-max(lag):.3f}–{-min(lag):.3f} per seed" in text

@@ -46,23 +46,23 @@
         3,
         4
       ],
-      "success_rate": 0.9880000000000001,
-      "success_std": 0.008366600265340763,
+      "success_rate": 0.982,
+      "success_std": 0.010954451150103331,
       "per_seed": [
+        0.97,
         0.98,
         0.98,
-        0.99,
-        1.0,
-        0.99
+        0.98,
+        1.0
       ],
-      "return_mean": 10.386543535560923,
-      "steps_mean": 31.446,
-      "first_success_p50": 21.0,
-      "first_success_p90": 61.0,
-      "wall_s": 12.134455449999223,
+      "return_mean": 9.998298147883531,
+      "steps_mean": 34.456,
+      "first_success_p50": 23.0,
+      "first_success_p90": 67.0,
+      "wall_s": 14.51588574500056,
       "so_arm100_sim": "0.1.0",
       "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
-      "date": "2026-09-24 13:18"
+      "date": "2026-12-28 00:43"
     },
     "slippery": {
       "task": "lift:red",
@@ -196,6 +196,132 @@
         3,
         4
       ],
+      "success_rate": 0.966,
+      "success_std": 0.027018512172212617,
+      "per_seed": [
+        0.95,
+        0.95,
+        0.94,
+        0.99,
+        1.0
+      ],
+      "return_mean": 8.504335405460878,
+      "steps_mean": 34.162,
+      "first_success_p50": 20.0,
+      "first_success_p90": 57.80000000000001,
+      "wall_s": 13.731382056999792,
+      "so_arm100_sim": "0.1.0",
+      "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+      "date": "2026-12-28 00:43"
+    },
+    "dr": {
+      "task": "lift:red",
+      "physics": "dr",
+      "dr": {
+        "cube_mass": [
+          0.5,
+          2.0
+        ],
+        "cube_friction": [
+          0.5,
+          1.5
+        ],
+        "kp": [
+          0.6,
+          1.4
+        ],
+        "damping": [
+          0.5,
+          2.0
+        ],
+        "frictionloss": [
+          0.5,
+          2.0
+        ],
+        "cube_size": [
+          0.01,
+          0.015
+        ],
+        "latency": [
+          0,
+          2
+        ],
+        "obs_noise_q": 0.005,
+        "obs_noise_pos": 0.003
+      },
+      "n_episodes": 100,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "success_rate": 0.9720000000000001,
+      "success_std": 0.013038404810405309,
+      "per_seed": [
+        0.98,
+        0.97,
+        0.96,
+        0.99,
+        0.96
+      ],
+      "return_mean": 9.852988065880607,
+      "steps_mean": 39.178,
+      "first_success_p50": 26.0,
+      "first_success_p90": 68.0,
+      "wall_s": 16.120820571999502,
+      "so_arm100_sim": "0.1.0",
+      "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+      "date": "2026-12-28 00:43"
+    }
+  },
+  "so_arm100_sim": "0.1.0",
+  "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+  "date": "2026-09-24 13:18",
+  "cells_before_2026-12-28": {
+    "heavy": {
+      "task": "lift:red",
+      "physics": "heavy",
+      "dr": null,
+      "n_episodes": 100,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "success_rate": 0.9880000000000001,
+      "success_std": 0.008366600265340763,
+      "per_seed": [
+        0.98,
+        0.98,
+        0.99,
+        1.0,
+        0.99
+      ],
+      "return_mean": 10.386543535560923,
+      "steps_mean": 31.446,
+      "first_success_p50": 21.0,
+      "first_success_p90": 61.0,
+      "wall_s": 12.134455449999223,
+      "so_arm100_sim": "0.1.0",
+      "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
+      "date": "2026-09-24 13:18"
+    },
+    "small": {
+      "task": "lift:red",
+      "physics": "small",
+      "dr": null,
+      "n_episodes": 100,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
       "success_rate": 0.96,
       "success_std": 0.020000000000000018,
       "per_seed": [
@@ -275,8 +401,5 @@
       "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
       "date": "2026-09-24 13:18"
     }
-  },
-  "so_arm100_sim": "0.1.0",
-  "model_commit": "822c2d8f877dd166c5b7d3c9f7e3c3b6589473b7",
-  "date": "2026-09-24 13:18"
+  }
 }

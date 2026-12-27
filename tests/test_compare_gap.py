@@ -43,9 +43,9 @@ def test_no_drop_row_without_nominal_cell():
 
 
 def test_saved_runs_reproduce_readme_headline():
-    # docs/DETAILS.md, held-out gap: mean drop 0.144 (nominal-trained) vs 0.067 (DR), -0.077
+    # docs/DETAILS.md, held-out gap: mean drop 0.152 (nominal-trained) vs 0.067 (DR), -0.085
     a, b = (json.load(open(os.path.join(ROOT, "runs", f))) for f in ("gap_nominal.json", "gap_dr.json"))
-    assert _last_row(table(a, b))[1:] == ["0.144", "0.067", "-0.077"]
+    assert _last_row(table(a, b))[1:] == ["0.152", "0.067", "-0.085"]
 
 
 def test_realfit_runs_match_readme_sentence():

@@ -41,10 +41,23 @@ def test_gap_prose_restates_the_table():
     assert f"held-out drop ({last[1]} → {last[2]}), almost all of it on action latency" in TEXT
 
 
+def test_corrected_cells_table():
+    """The 2026-12-28 table: old and new rate of every cell with a changed cube, for the three policies."""
+    for name, f in (("nominal-trained", "gap_nominal.json"), ("DR fine-tuned", "gap_dr.json"),
+                    ("`--dr real` fine-tuned", "gap_real.json")):
+        r = _run(f)
+        row = " | ".join(f"{r[k][c]['success_rate']:.3f}" for c in ("heavy", "small", "dr")
+                         for k in ("cells_before_2026-12-28", "cells"))
+        assert f"| {name} | {row} |" in TEXT, row
+    cost = max(r["cells"]["nominal"]["success_rate"] - r["cells"]["heavy"]["success_rate"] for r in (A, B))
+    assert f"the mass shift cost either at most {cost:.3f}" in TEXT and f"costs either policy at most {cost:.3f}." in TEXT
+
+
 def test_old_six_cell_mean_drop():
     """The figure printed until 2026-12-23 averaged the inert slippery cell in."""
     six = ("heavy", "slippery", "weak", "laggy", "noisy", "small")
-    old = [statistics.mean(r["cells"]["nominal"]["success_rate"] - r["cells"][c]["success_rate"] for c in six) for r in (A, B)]
+    was = [{**r["cells"], **r["cells_before_2026-12-28"]} for r in (A, B)]
+    old = [statistics.mean(w["nominal"]["success_rate"] - w[c]["success_rate"] for c in six) for w in was]
     assert f"(until 2026-12-23 this said {old[0]:.3f} → {old[1]:.3f} over six:" in TEXT
 
 

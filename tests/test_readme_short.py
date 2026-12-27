@@ -15,7 +15,7 @@ def test_short_rows_are_copies():
 
 def test_short_numbers_in_details():
     flat = " ".join(DETAILS.split())
-    assert "0.144 → 0.067" in SHORT
+    assert "0.152 → 0.067" in SHORT
     # the headline and the plot's alt text each carry the laggy lead: check both lines, not one substring
     import json
     lag = json.load(open(os.path.join(ROOT, "runs", "dr_ab.json")))["cells"]["laggy"]
@@ -26,7 +26,7 @@ def test_short_numbers_in_details():
     assert len(head) == 1 and f"in {k} of {n} seeds, {lead}" in head[0]
     assert len(alt) == 1 and f"{n} training seeds" in alt[0] and f"ahead in {k} of {n} seeds, {lead}." in alt[0]
     assert "| laggy | 0.559 +- 0.121 | 0.681 +- 0.119 | +0.122 +- 0.188 |" in DETAILS
-    assert "0.144 → 0.067" in flat and f"B is ahead in {k} of {n} seeds" in flat
+    assert "0.152 → 0.067" in flat and f"B is ahead in {k} of {n} seeds" in flat
 
 
 def test_one_training_run_is_said_and_the_six_seed_check_matches():
@@ -63,7 +63,9 @@ def test_laggy_gain_and_the_corrected_mean_drop_match_the_gap_runs():
     assert f"({drop(nominal, active):.3f} → {drop(dr, active):.3f}, most of it from" in SHORT
     six = active + ("slippery",)
     assert rate(nominal, "slippery") == rate(nominal, "nominal") and rate(dr, "slippery") == rate(dr, "nominal")
-    assert f"was given as {drop(nominal, six):.3f} → {drop(dr, six):.3f} over 6 cells" in SHORT
+    was = [{**d, "cells": {**d["cells"], **d["cells_before_2026-12-28"]}} for d in (nominal, dr)]
+    assert f"was given as {drop(was[0], six):.3f} → {drop(was[1], six):.3f} over 6 cells" in SHORT
+    assert f"was given as {drop(was[0], active):.3f}, now {drop(nominal, active):.3f}." in SHORT
     for d in (nominal, dr):
         assert (d["episodes"], d["seeds"]) == (100, 5)
     assert "100 episodes × 5 seeds per held-out physics cell (heavy, weak, laggy, noisy, small)" in SHORT
