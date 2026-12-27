@@ -281,8 +281,13 @@ A lower gate does not rescue it on steps, and that needs no training run:
 Push's rolling success first reached 0.5 at 3,926,016 steps and 0.15 at
 1,391,616, while lift from scratch reached 0.6 at 995,992 in total. The
 curriculum cannot finish lift before it leaves push, so any push gate above
-0.1 loses on steps-to-lift for this seed; at 0.1 it promotes after 68,608
-steps, which is skipping push. One seed, and a claim about steps on `lift`
+0.05 (in steps of 0.05) loses on steps-to-lift for this seed: 0.1 was first
+reached at 1,308,672 steps. A gate of 0.05 promotes after 665,600 steps, which
+is close to skipping push. (Corrected 2026-12-27: this said a gate of 0.1
+promotes after 68,608 steps. The 12 successes in that window were reach
+episodes: the rollout that promoted reach finished on reach, and `train.py`
+counted those as push. It no longer does; no other number here used that
+window.) One seed, and a claim about steps on `lift`
 only: it does not rule out a curriculum helping final success or a task that
 from-scratch PPO cannot learn.
 

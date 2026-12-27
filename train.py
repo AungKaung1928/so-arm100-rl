@@ -143,7 +143,8 @@ def train(cfg: Config, resume=None, chunk_steps=None, verbose=True):
                         rew[i] += cfg.gamma * float(ppo.value_of(info["terminal_obs"]["state"]))
                     ep_returns_window.append(ep_ret[i])
                     ep_ret[i] = 0.0
-                    if cur.record(info["success_ever"], ppo.global_step) and promoted_to is None:
+                    # after a promotion the rollout still finishes on the old task: not the new stage's episodes
+                    if promoted_to is None and cur.record(info["success_ever"], ppo.global_step):
                         promoted_to = cur.promote(ppo.global_step)
             b_rew[t] = torch.as_tensor(rew)
             b_done[t] = torch.as_tensor(done.astype(np.float32))

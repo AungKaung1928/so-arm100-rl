@@ -6,6 +6,8 @@ import subprocess
 import sys
 import time
 
+import torch
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -50,3 +52,17 @@ def test_resume_keeps_checkpoint_config(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     stages = {json.loads(line)["stage"] for line in open(os.path.join(out, "log.jsonl"))}
     assert stages == {"lift"}, stages
+
+
+def test_promotion_starts_with_an_empty_window(tmp_path):
+    """The rollout in which a stage is promoted finishes on the old task. Those episodes must not
+    count as the new stage's (they did until 2026-12-27: push started at a rolling success of 0.92)."""
+    out = os.path.join(tmp_path, "promo")
+    r = run(["--task", "push", "--curriculum", "--threshold", "reach=0.0", "--window", "2",
+             "--total-steps", "1024", "--num-envs", "2", "--num-steps", "512", "--update-epochs", "1",
+             "--num-minibatches", "2", "--eval-episodes", "1", "--out", out, "--quiet", "--force"])
+    assert r.returncode == 0, r.stdout + r.stderr
+    cur = torch.load(os.path.join(out, "ckpt.pt"), weights_only=False)["curriculum"]
+    row = json.loads(open(os.path.join(out, "log.jsonl")).readline())
+    assert cur["idx"] == 1 and row["episodes"] > 2      # promoted after 2 episodes, more finished after it
+    assert cur["successes"] == []

@@ -11,10 +11,12 @@ def test_push_gate_sentence_matches_json():
     f = B["first_step_push_at_gate"]
     assert f"first reached 0.5 at {f['0.5']:,} steps and 0.15 at {f['0.15']:,}" in README
     assert f"lift from scratch reached 0.6 at {B['from_scratch_steps_to_lift']:,} in total" in README
-    assert f"any push gate above {B['max_gate_promoting_before_scratch']} loses" in README
-    assert f"at {B['max_gate_promoting_before_scratch']} it promotes after {f['0.1']:,} steps" in README
-    # the bound itself: every gate above 0.1 first reached after from-scratch finished, or never
-    assert all(s is None or s > B["from_scratch_steps_to_lift"] for g, s in f.items() if float(g) > 0.1)
+    g0 = B["max_gate_promoting_before_scratch"]
+    assert f"any push gate above {g0} (in steps of 0.05) loses" in README
+    assert f"0.1 was first reached at {f['0.1']:,} steps" in README
+    assert f"A gate of {g0} promotes after {f[str(g0)]:,} steps" in README
+    # the bound itself: every gate above g0 first reached after from-scratch finished, or never
+    assert all(s is None or s > B["from_scratch_steps_to_lift"] for g, s in f.items() if float(g) > g0)
     assert B["push_peak"] < 0.8      # the default gate was never reached
 
 
