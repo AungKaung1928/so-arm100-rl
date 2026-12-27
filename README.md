@@ -1,5 +1,7 @@
 # so-arm100-rl
 
+[![ci](https://github.com/AungKaung1928/so-arm100-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/AungKaung1928/so-arm100-rl/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](.github/workflows/ci.yml)
+
 PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on: in one training run a domain-randomised fine-tune halves the mean held-out drop (0.144 → 0.067, most of it from the 3-step lag cell), and DR centred on real-arm fits leads under 3-step lag in 4 of 6 seeds, +0.122 ± 0.188: a lead smaller than its spread, not a shown effect.
 
 <img src="docs/media/dr_ab.png" width="720" alt="DR A/B over 6 training seeds: lift success per seed for --dr full and --dr centred on nominal, real_fit and laggy physics. The arms tie on nominal and real_fit; on laggy centred is ahead in 4 of 6 seeds, +0.122 ± 0.188.">
