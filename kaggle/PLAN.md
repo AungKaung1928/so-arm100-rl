@@ -66,10 +66,24 @@ and the table is marked incomplete.
 
 ## Where
 
-Kaggle CPU sessions (private notebooks), one or more seeds per session, each planned to end under 11 h.
+Kaggle CPU sessions (private notebooks), one seed per session. A session stops itself at 10.8 h and is continued.
 `kaggle/run_seeds.py` runs the seeds, `kaggle/make_notebook.py` writes the notebook for a fixed commit.
 A timing run comes first. It uses short runs whose policies are thrown away.
 
 ## Timing run and number of seeds
 
-To be filled from the timing run, before the first real run.
+Written 2026-12-28 after the timing run and before the first real run. Kaggle CPU session: 4 cores, Xeon 2.20 GHz.
+
+| trainings at once | env steps/s each | sum |
+|---|---|---|
+| 2 | 484, 475 | 959 |
+| 3 | 339, 335, 341 | 1,015 |
+
+These are the first 100 updates. On the published run the whole training averaged 0.88 (nominal) and 0.82 (fine-tune) of the speed of
+its first 100 updates. So 40 M steps per seed take an estimated 14 to 16 h, more than one session.
+
+**Fixed: training seeds 1, 2, 3 and 4, one per session, each session continued once** from its last checkpoint. A continued run keeps
+weights, optimizer, normaliser, step count and random state of the learner; its envs start again from their first scenes.
+
+Four seeds give a wide interval: the t factor is 3.18, so the half width is 1.6 times the spread of the paired difference. An effect smaller
+than that is not detected. "No effect shown" then means exactly that, not "no effect".
