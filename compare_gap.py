@@ -20,10 +20,10 @@ def table(a, b, name_a="nominal-trained", name_b="DR-trained"):
                      f"| {rb['success_rate'] - ra['success_rate']:+.3f} |")
     base_a = a["cells"].get("nominal", {}).get("success_rate")
     base_b = b["cells"].get("nominal", {}).get("success_rate")
-    if base_a is not None and base_b is not None:
-        held = [k for k in cells if k not in ("nominal", "dr") + INERT]
-        gap_a = sum(base_a - a["cells"][k]["success_rate"] for k in held) / max(len(held), 1)
-        gap_b = sum(base_b - b["cells"][k]["success_rate"] for k in held) / max(len(held), 1)
+    held = [k for k in cells if k not in ("nominal", "dr") + INERT]
+    if base_a is not None and base_b is not None and held:
+        gap_a = sum(base_a - a["cells"][k]["success_rate"] for k in held) / len(held)
+        gap_b = sum(base_b - b["cells"][k]["success_rate"] for k in held) / len(held)
         lines.append(f"| **mean drop vs own nominal** | {gap_a:.3f} | {gap_b:.3f} | {gap_b - gap_a:+.3f} |")
     return "\n".join(lines)
 
@@ -34,3 +34,6 @@ if __name__ == "__main__":
     a, b = (json.load(open(p)) for p in sys.argv[1:3])
     print(f"task {a['task']}, {a['episodes']} episodes x {a['seeds']} seeds per cell\n")
     print(table(a, b))
+    alone = sorted(set(a["cells"]) ^ set(b["cells"]))
+    if alone:
+        print(f"\nleft out, in one file only: {', '.join(alone)}")

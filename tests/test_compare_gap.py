@@ -40,6 +40,8 @@ def test_inert_cell_is_shown_but_not_averaged():
 def test_no_drop_row_without_nominal_cell():
     md = table(_res({"x": 0.5}), _res({"x": 0.7}))
     assert "mean drop" not in md
+    # nominal cells but no held-out cell: no row, not a drop of 0.000
+    assert "mean drop" not in table(_res({"nominal": 1.0}), _res({"nominal": 0.9}))
 
 
 def test_saved_runs_reproduce_readme_headline():
