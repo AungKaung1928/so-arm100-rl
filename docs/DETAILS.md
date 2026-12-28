@@ -4,7 +4,8 @@ The short version is the [README](../README.md). The tests in `tests/test_readme
 
 ## At a glance
 
-Measured on 2026-09-24, one training seed (seed 0), lift task, 20 M steps per run:
+Measured on 2026-09-24, one training seed (seed 0), lift task, 20 M steps per run. The DR fine-tune has since been repeated over
+4 training seeds with a control of the same length: [result](#the-dr-fine-tune-over-4-training-seeds).
 
 ```mermaid
 flowchart LR
@@ -21,7 +22,7 @@ flowchart LR
     style D stroke-dasharray: 5 5
 ```
 
-Held-out gap, `compare_gap.py`, 100 episodes × 5 evaluation seeds per cell, ± is the sd over seeds:
+Held-out gap of the seed 0 policies, `compare_gap.py`, 100 episodes × 5 evaluation seeds per cell, ± is the sd over seeds:
 
 | physics | nominal-trained | DR fine-tuned | delta |
 |---|---|---|---|
@@ -178,8 +179,10 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 | PPO, lift from scratch, nominal | steps to lift ≥ 0.6 (rolling 100) | 0.996 M | seed 0; final eval 1.00 over 20 episodes |
 | PPO, curriculum reach → push → lift | steps to lift ≥ 0.6 | not reached in 20 M | stuck on push; 0.45 on push, lift never started |
 | PPO, lift from scratch, `--dr full` | rolling success | ≤ 0.09 through 4.9 M | stalled, stopped |
-| nominal-trained policy | mean drop vs own nominal | 0.152 | 5 active held-out cells |
-| DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | 0.067 | 5 active held-out cells |
+| nominal-trained policy, 30 M steps (control) | mean drop vs own nominal | 0.108 (-0.010 to 0.226) | 4 training seeds, 95 % interval, Kaggle CPU |
+| DR fine-tuned policy, 30 M steps | mean drop vs own nominal | 0.050 (-0.009 to 0.109) | 4 training seeds, 95 % interval, Kaggle CPU |
+| nominal-trained policy | mean drop vs own nominal | 0.152 | 5 active held-out cells, training seed 0 only |
+| DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | 0.067 | 5 active held-out cells, training seed 0 only |
 | training throughput, 8 workers | env-steps/s | 3,043 (chunk 1), 2,425 (chunk 2) | chunk 2 on a shared host; DR fine-tune 2,546 |
 | one 20 M-step run | wall-clock | 2 h 10 min | 59 + 71 min (chunk 2 read 70 until 2026-12-24; its run summary gives 71.2) |
 | ONNX export (DR fine-tune) | 1-thread latency p50 / p99 | 0.008 / 0.015 ms | n = 2000; max \|torch − onnx\| 2.1e-6; 298 kB / 73,990 parameters |
@@ -187,11 +190,12 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 
 ### Key points
 
-- **The DR fine-tune halves the mean held-out drop.** 0.152 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost either at most 0.016 and the small cube and in-range `dr` cell gained 0.10–0.12.
+- **No effect of the DR fine-tune on the held-out drop is shown once the training length is equal.** 4 training seeds: 0.108 for the control, 0.050 with DR ([result](#the-dr-fine-tune-over-4-training-seeds)).
+- **The first run (seed 0) had suggested a halving, with 10 M more steps on the DR side.** 0.152 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost either at most 0.016 and the small cube and in-range `dr` cell gained 0.10–0.12.
 - **The curriculum never reached lift.** Reach promoted at 54 k steps, push plateaued at rolling 0.60 against its 0.8 gate so 99.7% of the 20 M went to push, whereas lift from scratch crossed 0.6 at 0.996 M steps: the gate failed, not the transfer.
 - **DR from scratch stalled.** The recipe that crossed 0.6 on nominal physics at 1.0 M peaked at 0.09 at 2.7 M under `--dr full`, sat at exactly 0 for the last 1,345 updates and a return of 15–30 (nominal was at 191 at 1 M), and was replaced by a 10 M-step fine-tune of the nominal policy.
 - **Two training failures were visible only in the diagnostics.** Without `--target-kl 0.02` the clip fraction hit 0.77, approximate KL 1.44 and σ collapsed 0.50 → 0.054; with it, lift learned to hover the cube at 4.8–4.9 cm under the 5.0 cm line (0 of 20 probe episodes crossed) because success terminated the episode, fixed by `--no-terminate-on-success` for training only.
-- **One training seed per column, and 30 M vs 20 M steps.** Every ± is over evaluation seeds of one trained policy, the DR column has 10 M more training steps, and the 30 M-step nominal control that separates randomisation from training length has not been run; nothing here is a claim about the physical arm.
+- **The seed 0 table has one training seed per column, and 30 M vs 20 M steps.** Its ± is over evaluation seeds of one trained policy. The 4-seed comparison adds the 30 M-step nominal control; nothing here is a claim about the physical arm.
 
 <details><summary><b>The two questions, what is in the box, and the algorithm</b></summary>
 
@@ -211,8 +215,9 @@ simulation" -- it can -- but two measured ones:
 
 **Status: measured on 2026-09-24, one training seed.** Nominal from
 scratch reaches lift ≥ 0.6 at 1.0 M steps; DR from scratch stalled (rolling
-success ≤ 0.09 through 4.9 M) and was stopped; a DR fine-tune of the nominal policy halves the mean
-held-out drop (0.152 → 0.067), almost all of it on action latency. The
+success ≤ 0.09 through 4.9 M) and was stopped; a DR fine-tune of that nominal policy had half the mean
+held-out drop (0.152 → 0.067), almost all of it on action latency; the
+[4-seed comparison](#the-dr-fine-tune-over-4-training-seeds) replaces this as the result. The
 curriculum never reached lift: it cleared reach at 54 k steps, then
 plateaued on push (rolling success at most 0.60 against the 0.8 gate) for
 the rest of the 20 M. Every number
@@ -413,7 +418,7 @@ seeds. The mean drop is over the five active held-out cells (the in-range `dr` c
 and the inert `slippery` cell are excluded), with a gain counted as a negative drop. Output of `compare_gap.py`. The scripted expert's own numbers on the same cells are in the bench
 repository and are the ceiling to read these against.
 
-The DR fine-tune halves the mean drop, and almost all of it is one cell:
+In this one run the fine-tuned policy has half the mean drop, and almost all of it is one cell:
 three steps of action latency, one step past the DR range, costs the
 nominal policy more than half its success (0.998 → 0.458) and the DR policy
 a quarter (0.998 → 0.760). The mass shift costs either policy at most 0.016.
@@ -423,8 +428,8 @@ the in-range DR cell gain 0.10–0.12. Two things weaken the claim: one
 training seed per column (the ± is over evaluation seeds only, so it says
 nothing about how a second training run would land), and the DR column
 has 10 M more steps of training, so part of the gain may be training
-length rather than randomisation. A 30 M-step nominal run is the control
-that separates the two, and it has not been run.
+length rather than randomisation. The 4-seed comparison has the 30 M-step nominal
+control that separates the two: [result](#the-dr-fine-tune-over-4-training-seeds).
 
 What the table does and does not show: a smaller mean drop for the DR policy
 is evidence that randomisation over *these* factors transfers to shifts in
@@ -491,6 +496,61 @@ one core per env step, roughly 300 times the forward pass. Output
 
 </details>
 
+## The DR fine-tune over 4 training seeds
+
+Added 2026-12-29. Three policies per training seed (1 to 4): 20 M steps on nominal physics, then 10 M steps more either on nominal
+physics (the control) or under `--dr full`. Same start file, flags and seed for both; only `--dr` differs. All on the corrected bench
+(so-arm100-sim 23fd08a). Each policy: 100 episodes × 5 evaluation seeds per cell. Trained and evaluated in private Kaggle CPU sessions.
+Plan and rule, written before the first run: [kaggle/PLAN.md](../kaggle/PLAN.md). In brackets: 95 % t interval over the 4 training seeds.
+
+| policy | mean drop vs own nominal | mean held-out success | drop per training seed 1/2/3/4 |
+|---|---|---|---|
+| nominal, 20 M steps | 0.138 (-0.043 to 0.318) | 0.609 (-0.044 to 1.263) | 0.276 / -0.001 / 0.145 / 0.130 |
+| nominal, 30 M steps (control) | 0.108 (-0.010 to 0.226) | 0.631 (-0.038 to 1.300) | 0.128 / -0.001 / 0.141 / 0.164 |
+| nominal 20 M, then `--dr full` 10 M | 0.050 (-0.009 to 0.109) | 0.693 (-0.043 to 1.428) | 0.047 / 0.000 / 0.086 / 0.067 |
+
+- Compared with the control, DR changes the mean drop by -0.058 (-0.127 to +0.010) and the mean held-out success by +0.061 (-0.005 to +0.128).
+- **By the rule: no effect of DR shown.** With 4 seeds only a large effect can be seen, so this does not mean that DR has no effect. Training seed 2 never learned the lift (success 0.000 on nominal physics in all three policies) and stays in every average. A policy that never lifts has no success to lose, so its drop is about 0 with and without DR.
+- Seen after the result, so not a finding: in the 3 training seeds that learned the lift, the drop is smaller with DR every time (by 0.081, 0.055, 0.098). The seed that did not learn adds a difference of -0.001, which lowers the mean and widens the interval. A real test of this needs new seeds and a rule for failed runs, written first.
+- The 10 M extra steps alone, without DR, change the mean drop by -0.029 (-0.158 to +0.100).
+- Without the `laggy` cell, DR changes the mean drop by -0.027 (-0.073 to +0.019).
+- The old headline, 0.152 → 0.067, was training seed 0. It is not in this average, because it suggested the claim, and it compared 30 M with 20 M steps.
+- Limits: 4 training seeds, one task in simulation, one DR range. The rule covers the two differences of the first line only; the per-cell differences below have no decision attached.
+
+| cell, mean success | nominal 20 M | nominal 30 M | DR fine-tune | DR minus nominal 30 M |
+|---|---|---|---|---|
+| `nominal` | 0.747 | 0.740 | 0.742 | +0.003 (-0.019 to +0.025) |
+| `heavy` | 0.745 | 0.728 | 0.721 | -0.007 (-0.040 to +0.025) |
+| `slippery` | 0.747 | 0.740 | 0.742 | +0.003 (-0.019 to +0.025) |
+| `weak` | 0.738 | 0.708 | 0.738 | +0.030 (-0.058 to +0.119) |
+| `laggy` | 0.344 | 0.360 | 0.546 | +0.186 (-0.039 to +0.411) |
+| `noisy` | 0.737 | 0.723 | 0.715 | -0.008 (-0.057 to +0.040) |
+| `small` | 0.484 | 0.637 | 0.742 | +0.106 (-0.082 to +0.294) |
+| `real_fit` | 0.749 | 0.741 | 0.744 | +0.003 (-0.010 to +0.016) |
+| `dr` | 0.666 | 0.632 | 0.710 | +0.078 (-0.025 to +0.180) |
+
+<details>
+<summary>Every training seed</summary>
+
+| policy | training seed | nominal | heavy | slippery | weak | laggy | noisy | small | real_fit | dr |
+|---|---|---|---|---|---|---|---|---|---|---|
+| nominal 20 M | 1 | 1.000 | 1.000 | 1.000 | 0.988 | 0.434 | 0.988 | 0.208 | 1.000 | 0.866 |
+| nominal 20 M | 2 | 0.000 | 0.000 | 0.000 | 0.000 | 0.004 | 0.000 | 0.000 | 0.000 | 0.000 |
+| nominal 20 M | 3 | 1.000 | 0.998 | 1.000 | 0.998 | 0.478 | 0.982 | 0.820 | 1.000 | 0.914 |
+| nominal 20 M | 4 | 0.988 | 0.982 | 0.988 | 0.966 | 0.458 | 0.976 | 0.908 | 0.996 | 0.884 |
+| nominal 30 M | 1 | 0.992 | 0.988 | 0.992 | 0.976 | 0.522 | 0.986 | 0.846 | 0.996 | 0.834 |
+| nominal 30 M | 2 | 0.000 | 0.000 | 0.000 | 0.000 | 0.004 | 0.000 | 0.000 | 0.000 | 0.000 |
+| nominal 30 M | 3 | 0.970 | 0.944 | 0.970 | 0.872 | 0.418 | 0.936 | 0.974 | 0.976 | 0.852 |
+| nominal 30 M | 4 | 0.996 | 0.980 | 0.996 | 0.984 | 0.498 | 0.970 | 0.726 | 0.992 | 0.844 |
+| DR fine-tune | 1 | 0.992 | 0.954 | 0.992 | 0.982 | 0.860 | 0.942 | 0.986 | 0.990 | 0.982 |
+| DR fine-tune | 2 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 | 0.000 |
+| DR fine-tune | 3 | 0.992 | 0.958 | 0.992 | 0.986 | 0.622 | 0.964 | 1.000 | 0.990 | 0.906 |
+| DR fine-tune | 4 | 0.986 | 0.970 | 0.986 | 0.986 | 0.704 | 0.952 | 0.984 | 0.996 | 0.952 |
+
+</details>
+
+Files: `runs/gap_seeds_*.json` (one per policy) and `runs/dr_seeds.json`, written by `kaggle/merge_seeds.py`.
+
 ## Reproducing
 
 ```
@@ -512,8 +572,8 @@ tests in a clean image (no GL; nothing here renders). Image built on 2026-11-23 
   gives a different table.
 - One arm, one cube, four tasks. Nothing about clutter, occlusion or
   multi-object reasoning.
-- One training seed per configuration. Every ± in this README is over
-  evaluation seeds of one trained policy, not over training runs.
+- One training seed per configuration, except the DR A/B arms (3 or 6) and the 4-seed
+  comparison. Every other ± is over evaluation seeds of one trained policy.
 - No claim about hardware. See the gap section.
 
 </details>

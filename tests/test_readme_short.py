@@ -29,11 +29,11 @@ def test_short_numbers_in_details():
     assert "0.152 → 0.067" in flat and f"B is ahead in {k} of {n} seeds" in flat
 
 
-def test_one_training_run_is_said_and_the_six_seed_check_matches():
+def test_the_old_headline_is_called_one_run_and_the_six_seed_check_matches():
     import json
     load = lambda f: json.load(open(os.path.join(ROOT, "runs", f)))["cells"]["laggy"]["success_rate"]
     six, nominal = [load(f"gap_ab_full_s{s}.json") for s in range(6)], load("gap_nominal.json")
-    assert "in one training run a domain-randomised fine-tune halves" in SHORT
+    assert "halves the drop, 0.152 → 0.067. That was one training run," in SHORT
     assert (f"gives {min(six):.3f} to {max(six):.3f} on `laggy`, mean {sum(six) / 6:.3f}, above {nominal:.3f} "
             f"in {sum(x > nominal for x in six)} of 6") in SHORT
 
@@ -60,7 +60,7 @@ def test_laggy_gain_and_the_corrected_mean_drop_match_the_gap_runs():
     assert f"`laggy`: {rate(nominal, 'laggy'):.3f} → {rate(dr, 'laggy'):.3f} success" in SHORT
     active = ("heavy", "weak", "laggy", "noisy", "small")
     drop = lambda d, cells: sum(rate(d, "nominal") - rate(d, c) for c in cells) / len(cells)
-    assert f"({drop(nominal, active):.3f} → {drop(dr, active):.3f}, most of it from" in SHORT
+    assert f"halves the drop, {drop(nominal, active):.3f} → {drop(dr, active):.3f}. That was" in SHORT
     six = active + ("slippery",)
     assert rate(nominal, "slippery") == rate(nominal, "nominal") and rate(dr, "slippery") == rate(dr, "nominal")
     was = [{**d, "cells": {**d["cells"], **d["cells_before_2026-12-28"]}} for d in (nominal, dr)]

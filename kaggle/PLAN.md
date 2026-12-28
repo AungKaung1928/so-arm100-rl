@@ -1,6 +1,6 @@
 # Plan: does the DR fine-tune shrink the held-out drop, averaged over training seeds?
 
-Written 2026-12-28, before any run. Status: **prepared, not run**.
+Written 2026-12-28, before any run. Status: **done 2026-12-29**, result at the end.
 
 ## Why
 
@@ -87,3 +87,8 @@ weights, optimizer, normaliser, step count and random state of the learner; its 
 
 Four seeds give a wide interval: the t factor is 3.18, so the half width is 1.6 times the spread of the paired difference. An effect smaller
 than that is not detected. "No effect shown" then means exactly that, not "no effect".
+
+## Result
+
+**2026-12-29, all 4 seeds finished.** Compared with the control, DR changes the mean drop by -0.058 (-0.127 to +0.010) and the mean held-out success by +0.061 (-0.005 to +0.128). By the rule: no effect of DR shown.
+[Tables and limits](../docs/DETAILS.md#the-dr-fine-tune-over-4-training-seeds).

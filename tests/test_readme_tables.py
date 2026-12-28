@@ -80,7 +80,7 @@ def test_key_points_match_runs():
     a, b = (json.load(open(os.path.join(ROOT, "runs", f))) for f in ("gap_nominal.json", "gap_dr.json"))
     last = [x.strip().replace("**", "") for x in table(a, b).splitlines()[-1].strip("|").split("|")]
     text = " ".join(README.split())
-    assert f"halves the mean held-out drop.** {last[1]} → {last[2]} over five active held-out" in text
+    assert f"10 M more steps on the DR side.** {last[1]} → {last[2]} over five active held-out" in text
     r = lambda p, c: f"{p['cells'][c]['success_rate']:.3f}"
     assert (f"cost the nominal policy {r(a, 'nominal')} → {r(a, 'laggy')} and the DR policy "
             f"{r(b, 'nominal')} → {r(b, 'laggy')}") in text
