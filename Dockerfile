@@ -19,5 +19,6 @@ RUN pip install --no-cache-dir -e .
 COPY docs ./docs
 COPY runs ./runs
 COPY tools ./tools
+COPY kaggle ./kaggle
 
 CMD ["python", "-m", "pytest", "tests"]
