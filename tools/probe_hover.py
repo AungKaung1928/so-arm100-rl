@@ -1,17 +1,19 @@
 """Probe a lift policy for the hover exploit (README, "Three training failures", 2).
 
-    python tools/probe_hover.py runs/<tag>/policy.pt
+    python tools/probe_hover.py runs/<tag>/policy.pt [out.json]
 
 20 episodes of 150 steps with success termination off, first with the mean
 action, then with Gaussian noise (sigma 0.5) on it. Prints the median number
 of steps the cube was grasped, the peak cube height per episode, the median
 height while grasped, and how many episodes ever crossed the success line.
 """
-import sys, numpy as np, torch
+import json, sys, numpy as np, torch
 torch.set_num_threads(1)
 from so_arm100_rl.ppo import FrozenPolicy
 from so_arm100_sim.env import ArmEnv, LIFT_HEIGHT
 pol = FrozenPolicy.from_checkpoint(sys.argv[1])
+out = {"ckpt": sys.argv[1], "episodes": 20, "steps": 150, "line_cm": LIFT_HEIGHT * 100}
+np.random.seed(0)
 for noise in (False, True):
   rows=[]
   for s in range(20):
@@ -29,3 +31,7 @@ for noise in (False, True):
     env.close()
   r=np.array(rows)
   print("noise" if noise else "mean", "grasped steps med", np.median(r[:,0]), "| max h (cm) per ep", np.round(r[:,1]*100,1), "| median grasped h cm", np.round(np.median(r[:,2])*100,2), "| eps with any success", int((r[:,3]>0).sum()), "/20; line =", LIFT_HEIGHT*100)
+  out["noise" if noise else "mean_action"] = {"grasped_steps_median": float(np.median(r[:, 0])), "peak_height_cm": (r[:, 1] * 100).tolist(),
+      "median_grasped_height_cm": float(np.median(r[:, 2]) * 100), "episodes_with_success": int((r[:, 3] > 0).sum())}
+if len(sys.argv) > 2:
+    json.dump(out, open(sys.argv[2], "w"), indent=1)

@@ -190,7 +190,7 @@ seeds 3–5 were not trained. Arm B's `laggy` edge comes from something other th
 - **The DR fine-tune halves the mean held-out drop.** 0.152 → 0.067 over five active held-out cells (until 2026-12-23 this said 0.120 → 0.056 over six: the inert `slippery` cell was averaged in), almost all of it on one cell: three steps of action latency, one step past the DR range, cost the nominal policy 0.998 → 0.458 and the DR policy 0.998 → 0.760, while the mass shift cost either at most 0.016 and the small cube and in-range `dr` cell gained 0.10–0.12.
 - **The curriculum never reached lift.** Reach promoted at 54 k steps, push plateaued at rolling 0.60 against its 0.8 gate so 99.7% of the 20 M went to push, whereas lift from scratch crossed 0.6 at 0.996 M steps: the gate failed, not the transfer.
 - **DR from scratch stalled.** The recipe that crossed 0.6 on nominal physics at 1.0 M peaked at 0.09 at 2.7 M under `--dr full`, sat at exactly 0 for the last 1,345 updates and a return of 15–30 (nominal was at 191 at 1 M), and was replaced by a 10 M-step fine-tune of the nominal policy.
-- **Two training failures were visible only in the diagnostics.** Without `--target-kl 0.02` the clip fraction hit 0.77, approximate KL 1.44 and σ collapsed 0.50 → 0.054; with it, lift learned to hover the cube at 4.7–4.9 cm under the 5.0 cm line (3 of 20 probe episodes crossed) because success terminated the episode, fixed by `--no-terminate-on-success` for training only.
+- **Two training failures were visible only in the diagnostics.** Without `--target-kl 0.02` the clip fraction hit 0.77, approximate KL 1.44 and σ collapsed 0.50 → 0.054; with it, lift learned to hover the cube at 4.8–4.9 cm under the 5.0 cm line (0 of 20 probe episodes crossed) because success terminated the episode, fixed by `--no-terminate-on-success` for training only.
 - **One training seed per column, and 30 M vs 20 M steps.** Every ± is over evaluation seeds of one trained policy, the DR column has 10 M more training steps, and the 30 M-step nominal control that separates randomisation from training length has not been run; nothing here is a claim about the physical arm.
 
 <details><summary><b>The two questions, what is in the box, and the algorithm</b></summary>
@@ -333,11 +333,14 @@ overshoot to about 0.04 before it stops; that is logged (`kl`, `ep`) and
 visible.
 
 **2. Reward gaming: hovering under the success line.** With the KL stop,
-`lift` from scratch learned to grasp, and then its rolling success *fell*
-from 0.24 to 0.10 while its return kept rising, to ~240. A probe
-(`tools/probe_hover.py`, 20 episodes, mean action, no termination) showed
-why: the cube was grasped for ~138 of 150 steps and held at 4.7–4.9 cm, just
-below the 5.0 cm success height; 3 of 20 episodes ever crossed it. The
+`lift` from scratch learned to grasp, but its rolling success stayed flat while
+its return kept rising: from 0.75 M to 5.75 M steps the mean success per 0.25 M steps stayed
+between 0.08 and 0.19, and the mean return went from 126 to 231. A probe
+(`tools/probe_hover.py`, 20 episodes, no termination → `runs/hover_probe.json`) showed
+why: with the mean action the cube was grasped for a median of 138 of 150 steps and rose to 4.8–4.9 cm, just
+below the 5.0 cm success height, in 0 of 20 episodes above it; with noise on the action, in 4 of 20.
+(Corrected 2026-12-28 from the run's log and the kept policy: this said that success fell from 0.24 to 0.10,
+and that 3 of 20 episodes crossed the line with the mean action.) The
 per-step shaping reward while grasped is up to +2.25, and success
 *terminated* the episode, so crossing the line traded a future worth roughly
 2.25 / (1 − γ) for a +1 bonus. The policy found the better deal. Fix:

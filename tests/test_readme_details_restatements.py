@@ -121,7 +121,6 @@ def test_training_failure_stories_match_the_logs():
     assert (f"By {k['last_step'] / 1e6:.2f} M steps it was still on `push` with rolling success {k['rolling_success']:.2f}, "
             f"clip fraction {k['clipfrac']:.2f}, approximate KL {k['approx_kl']:.2f} and the policy σ collapsed from {s0:.2f} to {s1:.3f}") in TEXT
     assert f"the clip fraction hit {k['clipfrac']:.2f}, approximate KL {k['approx_kl']:.2f} and σ collapsed {s0:.2f} → {s1:.3f}" in TEXT
-    assert f"while its return kept rising, to ~{round(h['rolling_return'], -1):.0f}." in TEXT
     assert f"The run was stopped at {h['last_step'] / 1e6:.1f} M steps." in TEXT
     peak = f"peaked at {st['max_rolling_success']:.2f} at {st['peak_step'] / 1e6:.1f} M"
     assert f"Rolling success {peak} steps" in TEXT and f"{peak} under `--dr full`" in TEXT
@@ -133,3 +132,43 @@ def test_training_failure_stories_match_the_logs():
     assert TEXT.count(n) == 3
     r = round(T["lift_scr_nominal"]["rolling_return_at_1M"])
     assert f"(nominal was at {r} at 1 M)" in TEXT and f"(the nominal run was at {r} at 1 M)" in TEXT
+
+
+def test_hover_story_matches_the_log_windows_and_the_probe():
+    h, p = T["lift_scr_nominal_hover_aborted"], _run("hover_probe.json")
+    succ, ret = h["window_mean_success"], h["window_mean_return"]
+    assert len(succ) == len(ret) == (5.75 - 0.75) * 1e6 / h["window_steps"]
+    assert (f"from 0.75 M to 5.75 M steps the mean success per {h['window_steps'] / 1e6} M steps stayed between {min(succ):.2f} and "
+            f"{max(succ):.2f}, and the mean return went from {ret[0]:.0f} to {ret[-1]:.0f}.") in TEXT
+    mean, noise, n = p["mean_action"], p["noise"], p["episodes"]
+    span = f"{min(mean['peak_height_cm']):.1f}–{max(mean['peak_height_cm']):.1f} cm"
+    assert (f"grasped for a median of {mean['grasped_steps_median']:.0f} of {p['steps']} steps and rose to {span}, just below the "
+            f"{p['line_cm']:.1f} cm success height, in {mean['episodes_with_success']} of {n} episodes above it; "
+            f"with noise on the action, in {noise['episodes_with_success']} of {n}.") in TEXT
+    assert f"hover the cube at {span} under the {p['line_cm']:.1f} cm line ({mean['episodes_with_success']} of {n} probe episodes crossed)" in TEXT
+
+
+def test_randomisation_ranges_and_cells_match_the_bench():
+    from so_arm100_sim.dr import DRConfig, EVAL_PHYSICS as E
+    d = DRConfig()
+    x = lambda r: f"{r[0]:g}–{r[1]:g}×"
+    assert d.damping == d.frictionloss
+    assert (f"cube mass {x(d.cube_mass)}, sliding friction {x(d.cube_friction)}, servo gain {x(d.kp)}, joint damping and frictionloss "
+            f"{x(d.frictionloss)}, cube half-extent {d.cube_size[0] * 1e3:.0f}–{d.cube_size[1] * 1e3:.0f} mm, "
+            f"{d.latency[0]}–{d.latency[1]} steps of action latency") in TEXT
+    assert f"joint frictionloss widened to {x(DRConfig.real_informed().frictionloss)}, so it covers" in TEXT
+    c = DRConfig.real_centred()
+    assert f"kp {x(c.kp)}, frictionloss {x(c.frictionloss)}, the p10–p90 band" in TEXT
+    for row in (f"heavy (mass {E['heavy']['cube_mass']:g}×)", f"slippery (friction {E['slippery']['cube_friction']:g}×, inert)",
+                f"weak (kp {E['weak']['kp']:g}×)", f"laggy ({E['laggy']['latency']} steps)", f"small ({2e3 * E['small']['cube_size']:.0f} mm wide)",
+                f"noisy ({E['noisy']['obs_noise_q'] / d.obs_noise_q:.0f}× obs noise)"):
+        assert TEXT.count(f"| {row} |") >= 2, row
+    f = E["real_fit"]
+    assert f"(`real_fit`: kp {f['kp']}×, joint frictionloss {f['frictionloss']}×" in TEXT
+
+
+def test_correction_line_of_the_mean_drop():
+    was = {**A["cells"], **A["cells_before_2026-12-28"]}
+    drop = lambda c: statistics.mean(c["nominal"]["success_rate"] - c[k]["success_rate"] for k in ("heavy", "weak", "laggy", "noisy", "small"))
+    assert (f"The mean drop of the nominal-trained policy was given as {drop(was):.3f} and is {drop(A['cells']):.3f}; "
+            f"the fine-tuned one stays at {drop(B['cells']):.3f}.") in TEXT

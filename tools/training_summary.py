@@ -56,7 +56,12 @@ out["lift_cur_nominal_nokl_aborted"] = {"last_step": log[-1]["step"], "stage": l
                                          "rolling_success": log[-1]["rolling_success"], "clipfrac": log[-1]["clipfrac"],
                                          "approx_kl": log[-1]["approx_kl"], "sigma_first_last": [log[0]["sigma"], log[-1]["sigma"]]}
 log, _ = load("lift_scr_nominal_hover_aborted")
-out["lift_scr_nominal_hover_aborted"] = {"last_step": log[-1]["step"], "rolling_return": log[-1]["rolling_return"]}
+WIN = 250_000       # the per-update curve is noisy (0.00 to 0.64 after 0.75 M steps): means over windows of this many steps
+win = [[x for x in log if i * WIN < x["step"] <= (i + 1) * WIN] for i in range(3, 23)]      # after 0.75 M, up to 5.75 M
+out["lift_scr_nominal_hover_aborted"] = {
+    "last_step": log[-1]["step"], "rolling_return": log[-1]["rolling_return"], "window_steps": WIN,
+    "window_mean_success": [sum(x["rolling_success"] for x in w) / len(w) for w in win],
+    "window_mean_return": [sum(x["rolling_return"] for x in w) / len(w) for w in win]}
 log, s = load("lift_ft_dr")
 out["lift_ft_dr"] = {"steps": s["steps"], "env_steps_per_s_mean": s["env_steps_per_s_mean"],
                      "saturation_fraction": s["saturation_fraction"], "wall_s": s["wall_s_this_invocation"]}
