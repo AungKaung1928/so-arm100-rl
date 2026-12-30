@@ -51,6 +51,13 @@ The mean drop of the nominal-trained policy was given as 0.144 and is 0.152; the
 trained again, so the effect on training is not measured. To repeat a training run as it was, install
 so-arm100-sim 87d6413.
 
+Evaluation scenes seen in training (found 2026-12-31): worker i of training seed 0 starts its first episode on the scene of
+evaluation seed 0, episode i. So 8 of the 500 evaluation scenes were also training scenes of the seed 0 policy on nominal
+physics, and with it of every policy fine-tuned from it. Without these 8 scenes the mean drops stay 0.152 and 0.067, the
+`laggy` cell is 0.461 and 0.758 instead of 0.458 and 0.760, and none of the 133 success rates checked moves by more than 0.005
+(all `runs/gap_*.json` of these policies except `gap_lagsoft_*`). The policies of training seeds 1 to 4 below share no start
+seed with the evaluation.
+
 Servo fitted to real SO-100 data (`real_fit`: kp 0.78×, joint frictionloss 2.5×, from
 so-arm100-sim's real2sim fit; needs so-arm100-sim a6f1691 or later, the pinned v0.1.0 does not
 have the cell). Added 2026-11-20, `eval_gap.py --physics nominal real_fit`, same 100 × 5:
@@ -382,6 +389,9 @@ behaviour showed the failures.
 frictionloss 0.5–2×, cube half-extent 10–15 mm, 0–2 steps of action latency,
 observation noise. `--dr none` trains on the vendored model as is.
 The joint-damping factor has no effect: the model's passive joint damping is 0, and velocity damping comes from the actuator term.
+Observation noise, in training and in the `noisy` cell, goes on the joint angles and on the cube and target positions. Joint
+speeds, hand position and jaw gap stay exact, so the hand position does not carry the error of the noisy joint angles. On a
+real arm it would: `noisy` is easier than real sensor noise of the same size.
 
 The DR policy is therefore the nominal policy fine-tuned for 10 M more
 steps under `--dr full` (see failure 3), so the comparison is "same policy,

@@ -40,7 +40,7 @@ Training, evaluation, ONNX export and Docker: [docs/DETAILS.md#reproducing](docs
 ## How it works
 
 1. `train.py`: PPO, 8 forked MuJoCo processes with one thread each; `--dr none | full | real | centred | both` picks the randomisation ranges.
-2. `eval_gap.py` / `compare_gap.py`: 100 episodes × 5 seeds per held-out physics cell (heavy, weak, laggy, noisy, small).
+2. `eval_gap.py` / `compare_gap.py`: 100 episodes × 5 seeds per held-out physics cell (heavy, weak, laggy, noisy, small). Limit: `noisy` adds noise to the joint angles and to the cube and target positions only; the policy still gets the exact hand position, joint speeds and jaw gap, which a real arm would not.
 3. `dr_ab.py`: pairs DR arms by training seed and reports mean ± sd of the difference.
 4. `kaggle/run_seeds.py` / `kaggle/merge_seeds.py`: the 4-seed comparison and its decision rule.
 
