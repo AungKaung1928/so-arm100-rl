@@ -58,13 +58,17 @@ physics, and with it of every policy fine-tuned from it. Without these 8 scenes 
 (all `runs/gap_*.json` of these policies except `gap_lagsoft_*`). The policies of training seeds 1 to 4 below share no start
 seed with the evaluation.
 
-Servo fitted to real SO-100 data (`real_fit`: kp 0.78×, joint frictionloss 2.5×, from
+Correction 2026-12-31: `real_fit` and the `real`, `centred` and `both` ranges are stated settings, not a servo measured on a
+real arm. They come from so-arm100-sim's fit to real recordings, and that fit's joint zero offsets do not match the arm pose
+in the videos of those recordings. With likelier offsets, one refit each gives a lower kp (0.44–0.46× on the pick-place
+data, against the 0.78× used here). Every success rate below stays, because it was measured at the stated setting.
+
+Servo setting from a fit to real SO-100 recordings (`real_fit`: kp 0.78×, joint frictionloss 2.5×, from
 so-arm100-sim's real2sim fit; needs so-arm100-sim a6f1691 or later, the pinned v0.1.0 does not
 have the cell). Added 2026-11-20, `eval_gap.py --physics nominal real_fit`, same 100 × 5:
 nominal-trained 0.996 ± 0.005, DR fine-tuned 0.992 ± 0.013 (`runs/gap_realfit_{nominal,dr}.json`;
-the nominal cells reproduce 0.998 exactly). The fitted real servo costs these lift policies at
-most 0.006, so the measured servo dynamics are not where this policy's sim-to-real risk is;
-latency (`laggy`) still is.
+the nominal cells reproduce 0.998 exactly). This servo setting costs these lift policies at
+most 0.006, far less than latency (`laggy`). It does not say what a real servo would cost.
 
 `--dr real` trains with `DRConfig.real_informed()` (so-arm100-sim f0e0fda or later): the full
 DR ranges with joint frictionloss widened to 0.5–3.5×, so it covers every per-episode real fit.
@@ -104,7 +108,7 @@ arms by training seed (`runs/gap_ab_*.json` → `runs/dr_ab.json`), mean ± sd o
 | laggy | 0.559 +- 0.121 | 0.681 +- 0.119 | +0.122 +- 0.188 |
 | **gap: nominal - real_fit** | -0.000 +- 0.017 | -0.015 +- 0.023 | |
 
-Centring the DR on the real fit does not measurably change success on `nominal` or `real_fit`:
+Centring the DR on the `real_fit` setting does not measurably change success on `nominal` or `real_fit`:
 both paired differences are smaller than their spread, and neither arm has a nominal − `real_fit`
 gap larger than its spread. Arm B, which never sees nominal servo physics, does not lose on it.
 The largest effect is on `laggy` (3-step latency, outside both arms' DR): B is ahead in 4 of 6

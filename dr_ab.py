@@ -3,7 +3,7 @@
 Arm A = --dr full, arm B = --dr centred (DR centred on the real-fitted servo) by default, or any other
 --dr arm via --b (e.g. --b both); --a swaps arm A too (e.g. --a centred --b centred_lag). For every training seed
 that has both runs/gap_ab_<a>_s<seed>.json and runs/gap_ab_<b>_s<seed>.json: success per physics cell, the
-paired difference B - A, and the sim-to-real gap of each arm (nominal - real_fit success). Spread = standard
+paired difference B - A, and the gap of each arm to the real_fit setting (nominal - real_fit success). Spread = standard
 deviation over training seeds; with fewer than 3 seeds read the per-seed rows, not the mean.
 
     python dr_ab.py            # prints the table, writes runs/dr_ab.json

@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/AungKaung1928/so-arm100-rl/actions/workflows/ci.yml/badge.svg)](https://github.com/AungKaung1928/so-arm100-rl/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](.github/workflows/ci.yml)
 
-PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on. Over 4 training seeds, no effect of a domain-randomised fine-tune on the mean held-out drop is shown, compared with the same amount of extra training on nominal physics (0.108 without, 0.050 with). DR centred on real-arm fits leads under 3-step lag in 4 of 6 seeds, +0.122 ± 0.188: a lead smaller than its spread, not a shown effect.
+PPO for the SO-ARM100 lift task on [so-arm100-sim](https://github.com/AungKaung1928/so-arm100-sim), CPU only, scored on physics it never trained on. Over 4 training seeds, no effect of a domain-randomised fine-tune on the mean held-out drop is shown, compared with the same amount of extra training on nominal physics (0.108 without, 0.050 with). DR centred on servo fits to real-arm recordings ([limit of those fits](docs/DETAILS.md)) leads under 3-step lag in 4 of 6 seeds, +0.122 ± 0.188: a lead smaller than its spread, not a shown effect.
 
 <img src="docs/media/dr_ab.png" width="720" alt="DR A/B over 6 training seeds: lift success per seed for --dr full and --dr centred on nominal, real_fit and laggy physics. The arms tie on nominal and real_fit; on laggy centred is ahead in 4 of 6 seeds, +0.122 ± 0.188.">
 
