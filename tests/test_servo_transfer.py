@@ -35,7 +35,7 @@ def test_table_and_readme_sentence():
         assert mean + half < 0.05 and servo["kp"] / 50 < 0.6
     assert (f"{means['stacking, rest']} and {means['pickplace, middle']}, against {statistics.mean(nominal):.3f} "
             "with the default servo.") in readme
-    assert f"without it scores {parent['stacking, rest']} and {parent['pickplace, middle']}" in readme
+    assert f"without it, scores {parent['stacking, rest']} and {parent['pickplace, middle']}" in readme
 
 
 def test_servo_stays_after_reset():

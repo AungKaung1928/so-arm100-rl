@@ -20,7 +20,7 @@ Until 2026-12-29 this page said that the fine-tune halves the drop, 0.152 → 0.
 
 Correction 2026-12-28: the bench kept old contact fields when it changed the cube's mass or size. The `heavy`, `small` and `dr` cells were evaluated again: that one nominal policy's mean drop was given as 0.144, now 0.152. The `--dr` policies of the laptop runs were trained on the old fields and not trained again; the 4-seed policies use the corrected bench ([details](docs/DETAILS.md)).
 
-The arm's servo, fitted again to real recordings, is much softer than the simulator's default: its stiffness (kp) is 0.27× or 0.42×, and training only varied it from 0.6× to 1.4×. In simulation, six policies trained with randomised physics still lift the cube: 0.962 and 0.961, against 0.962 with the default servo. This is not thanks to the randomisation: the policy trained without it scores 0.988 and 0.998. The gripper kept its default servo ([table and limits](docs/DETAILS.md)).
+The arm's servo, fitted again to real recordings, is much softer than the simulator's default: its stiffness (kp) is 0.27× or 0.42×, and training only varied it from 0.6× to 1.4×. In simulation, six policies fine-tuned with randomised physics still lift the cube: 0.962 and 0.961, against 0.962 with the default servo. This is not thanks to the randomisation: the one policy they all started from, trained without it, scores 0.988 and 0.998. The gripper kept its default servo ([table and limits](docs/DETAILS.md)).
 
 The curriculum never reached lift, DR from scratch stalled, and every number is one simulated arm, not hardware. Per-cell tables, the DR A/B and what failed: [docs/DETAILS.md](docs/DETAILS.md). Walkthrough: https://aungkaung1928.github.io/projects/so-arm100.html
 

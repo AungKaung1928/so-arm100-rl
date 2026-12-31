@@ -81,7 +81,8 @@ training range; frictionloss (1.6× and 1.2×) is inside its range. Lift success
   hardly depends on the arm servo, with these policies.
 - kp 0.42× is close to `weak` (0.45×), where the same six policies already had a mean of 0.959. New here are 0.27× and the complete
   servo.
-- Limits: simulation only and one task. The gripper keeps the default servo, so the grip is not weakened. Cube friction and mass,
+- Limits: all seven policies come from one lift policy trained from scratch, so the interval covers the fine-tune only, not how
+  another training from scratch would do. Simulation only and one task. The gripper keeps the default servo, so the grip is not weakened. Cube friction and mass,
   latency and sensor noise are nominal. The servo was fitted to recordings of an arm, not measured under load. The policies see the
   joint angles and add small steps to the last commanded target, so they may correct a soft servo's sag; a policy that commands
   absolute joint targets was not tested.
