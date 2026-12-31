@@ -210,9 +210,8 @@ def test_settings_of_the_ab_runs():
     assert [f"{centre[0]:.2f}", f"{centre[1]:.1f}"] == ["0.71", "2.5"]
 
 
-def test_stuck_curriculum_row_and_the_withdrawn_gate():
-    with open(os.path.join(ROOT, "runs", "lift_cur_nominal", "summary.json")) as f:
-        s = json.load(f)
+def test_stuck_curriculum_row_and_chunk_2_time():
+    s = T["lift_cur_nominal"]
     assert s["final_stage"] == "push" and f"| {s['final_eval_success']:.2f} on push; lift never started | 1 (seed 0) |" in TEXT
     wall = T["lift_scr_nominal"]["last_chunk_wall_s"] / 60
     assert f"its run summary gives {wall:.1f})" in TEXT
