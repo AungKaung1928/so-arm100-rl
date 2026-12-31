@@ -172,3 +172,57 @@ def test_correction_line_of_the_mean_drop():
     drop = lambda c: statistics.mean(c["nominal"]["success_rate"] - c[k]["success_rate"] for k in ("heavy", "weak", "laggy", "noisy", "small"))
     assert (f"The mean drop of the nominal-trained policy was given as {drop(was):.3f} and is {drop(A['cells']):.3f}; "
             f"the fine-tuned one stays at {drop(B['cells']):.3f}.") in TEXT
+
+
+def test_dr_seeds_restatements():
+    """Results table, key points and the notes under the 4-seed table, which repeat numbers of other tables."""
+    d = _run("dr_seeds.json")
+    n, ctrl, dr = len(d["train_seeds"]), d["drop"]["nom30"]["mean"], d["drop"]["dr30"]["mean"]
+    assert f"{n} training seeds: {ctrl:.3f} for the control, {dr:.3f} with DR" in TEXT
+    diff = d["G_drop_nom30_minus_dr30"]["per_seed"]
+    learned = [i for i, x in enumerate(d["cells"]["nom20"]["nominal"]["per_seed"]) if x > 0]
+    (never,) = set(range(n)) - set(learned)
+    assert f"With {n} seeds only a large effect can be seen" in TEXT
+    zero = {d["cells"][a]["nominal"]["per_seed"][never] for a in d["cells"]}
+    assert zero == {0.0} and f"Training seed {d['train_seeds'][never]} never learned the lift (success 0.000 on nominal" in TEXT
+    assert (f"in the {len(learned)} training seeds that learned the lift, the drop is smaller with DR every time "
+            f"(by {', '.join(f'{diff[i]:.3f}' for i in learned)})") in TEXT and all(diff[i] > 0 for i in learned)
+    assert f"The seed that did not learn adds a difference of {diff[never]:.3f}" in TEXT
+
+
+def test_seed_0_drop_restatements():
+    from compare_gap import table
+    last = [x.strip().replace("**", "") for x in table(A, B).splitlines()[-1].strip("|").split("|")]
+    cells = "5 active held-out cells, training seed 0 only"
+    assert f"| nominal-trained policy | mean drop vs own nominal | {last[1]} | {cells} |" in TEXT
+    assert f"| DR fine-tuned policy (+10 M steps) | mean drop vs own nominal | {last[2]} | {cells} |" in TEXT
+    assert f"The old headline, {last[1]} → {last[2]}, was training seed 0." in TEXT
+
+
+def test_settings_of_the_ab_runs():
+    from so_arm100_sim.dr import DRConfig
+    c, lag = DRConfig.real_both(), DRConfig.real_centred_lag()
+    assert f"(`DRConfig.real_both()`: kp {c.kp[0]}–{c.kp[1]}×, frictionloss {c.frictionloss[0]}–{c.frictionloss[1]}×" in TEXT
+    assert f"`latency=({lag.latency[0]}, {lag.latency[1]})`" in TEXT
+    soft = _run("gap_lagsoft_centred_s0.json")
+    assert "servo (kp 0.71×, frictionloss 2.5×; `tools/lag_servo.py`" in TEXT and soft
+    centre = [sum(DRConfig.real_centred().kp) / 2, sum(DRConfig.real_centred().frictionloss) / 2]
+    assert [f"{centre[0]:.2f}", f"{centre[1]:.1f}"] == ["0.71", "2.5"]
+
+
+def test_stuck_curriculum_row_and_the_withdrawn_gate():
+    with open(os.path.join(ROOT, "runs", "lift_cur_nominal", "summary.json")) as f:
+        s = json.load(f)
+    assert s["final_stage"] == "push" and f"| {s['final_eval_success']:.2f} on push; lift never started | 1 (seed 0) |" in TEXT
+    wall = T["lift_scr_nominal"]["last_chunk_wall_s"] / 60
+    assert f"its run summary gives {wall:.1f})" in TEXT
+
+
+def test_hover_reward_arithmetic():
+    """Failure 2: what a step pays while grasped, above the success line and at the height where the policy hovered."""
+    from so_arm100_sim.env import LIFT_HEIGHT, REWARD_WEIGHTS as w
+    most = w["grasp"] + w["height"]
+    assert f"per-step shaping reward while grasped is up to +{most:.2f}" in TEXT
+    assert f"{most:.2f} / (1 − γ) for a +{w['success']:.0f} bonus" in TEXT
+    below = w["grasp"] + w["height"] * 0.049 / LIFT_HEIGHT       # 4.9 cm, the top of the hover range in the text
+    assert f"{most + w['success']:.2f}/step against {below:.2f} below" in TEXT
