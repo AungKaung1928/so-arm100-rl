@@ -63,6 +63,29 @@ real arm. They come from so-arm100-sim's fit to real recordings, and that fit's 
 in the videos of those recordings. With likelier offsets, new fits give a lower kp (0.42× on the pick-place
 data, against the 0.78× used here). Every success rate below stays, because it was measured at the stated setting.
 
+Scored with the refitted servo, 2026-12-31 (`tools/servo_transfer.py` → `runs/servo_transfer.json`, 100 × 5 per policy, bench
+so-arm100-sim aa89b36). The six `--dr full` policies of the A/B below were trained before the refit. Here the five arm joints carry
+the whole fitted servo: kp (stiffness), velocity gain, armature, frictionloss and damping. kp is below the 0.6–1.4× of the
+training range; frictionloss (1.6× and 1.2×) is inside its range. Lift success:
+
+| servo | kp | mean of 6 training seeds | per training seed | drop against nominal (95 % interval) | trained without DR (1 seed) |
+|---|---|---|---|---|---|
+| nominal | 1.00× | 0.962 | 0.994 / 0.980 / 0.894 / 0.926 / 0.988 / 0.988 | | 0.998 |
+| pick-place, `middle` offsets | 0.42× | 0.961 | 1.000 / 0.988 / 0.890 / 0.920 / 0.994 / 0.976 | +0.000 (-0.008 to +0.009) | 0.998 |
+| stacking, `rest` offsets | 0.27× | 0.962 | 0.986 / 0.984 / 0.950 / 0.898 / 0.998 / 0.958 | -0.001 (-0.034 to +0.033) | 0.988 |
+
+- By the rule written before the full run (upper end of the interval below 0.05), the mean loss is below 0.05 with both servos. A
+  loss of up to 0.033 is not excluded for the stacking servo.
+- **This is not an effect of DR.** The last column is the policy the six were fine-tuned from, trained on nominal physics only. It
+  keeps its rate too. It was added after the six were scored, on a reviewer's question. What the table shows is that this lift
+  hardly depends on the arm servo, with these policies.
+- kp 0.42× is close to `weak` (0.45×), where the same six policies already had a mean of 0.959. New here are 0.27× and the complete
+  servo.
+- Limits: simulation only and one task. The gripper keeps the default servo, so the grip is not weakened. Cube friction and mass,
+  latency and sensor noise are nominal. The servo was fitted to recordings of an arm, not measured under load. The policies see the
+  joint angles and add small steps to the last commanded target, so they may correct a soft servo's sag; a policy that commands
+  absolute joint targets was not tested.
+
 Servo setting from a fit to real SO-100 recordings (`real_fit`: kp 0.78×, joint frictionloss 2.5×, from
 so-arm100-sim's real2sim fit; needs so-arm100-sim a6f1691 or later, the pinned v0.1.0 does not
 have the cell). Added 2026-11-20, `eval_gap.py --physics nominal real_fit`, same 100 × 5:
